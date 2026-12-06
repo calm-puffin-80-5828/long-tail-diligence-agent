@@ -1,14 +1,21 @@
 """One-command tamper reproduction (offline, no network, no API key).
 
-Builds a diligence bundle from the bundled BONK payload, verifies
-the clean bundle, then injects three tamper classes and checks that
+Builds a diligence bundle from the bundled BONK payload (narrative
+replayed from the shipped cassette — real LLM output recorded
+2026-12-06, replayed deterministically, no network), verifies
+the clean bundle, then injects four tamper classes and checks that
 verification names the failure and /render refuses with HTTP 422:
 
   1. text_digit_flip        one digit changed in the narrative text
   2. verdict_flip_rehashed  verdict flipped, digest recomputed
   3. anchor_swap_rehashed   two anchor fact_ids swapped, digest recomputed
+  4. material_flip_rehashed embedded snapshot payload price changed,
+                            digest recomputed (single-bundle verify)
 
-Exit code 0 only if the clean bundle verifies AND all three
+The shipped example bundle is verified with no snapshot store at
+all: the bundle carries its own verification material.
+
+Exit code 0 only if the clean bundle verifies AND all four
 tampers are caught. Run:  python3 scripts/tamper_repro.py
 """
 from __future__ import annotations
@@ -27,8 +34,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(_HERE), "src"))
 
 from diligence_core import build_diligence_v5  # noqa: E402
 from diligence_service import (  # noqa: E402
-    bundle_digest, make_bundle, serve_diligence, verify_bundle)
-from offline_plane import BONK_KEY, load_bundle, make_plane, scripted_llm_factory  # noqa: E402
+    bundle_digest, make_bundle, serve_diligence, snapshot_material_from,
+    verify_bundle)
+from offline_plane import BONK_KEY, cassette_llm_factory, load_bundle, make_plane  # noqa: E402
 
 
 def post(base: str, path: str, obj: dict):
@@ -48,20 +56,22 @@ def main() -> int:
         plane = make_plane(os.path.join(tmp, "snap.db"))
         try:
             result = build_diligence_v5(plane, BONK_KEY,
-                                        scripted_llm_factory())
+                                        cassette_llm_factory())
             if result["abstained"]:
                 print(f"FAIL build abstained: {result['reason']}")
                 return 1
-            bundle = make_bundle(result)
+            bundle = make_bundle(
+                result, snapshot_material_from(
+                    plane.get(result["snapshot_id"])))
             d = bundle["decision"]
             print(f"built bundle: verdict={d['verdict']} "
                   f"composite={d['composite']} coverage={d['coverage']} "
                   f"digest={bundle['bundle_digest'][:16]}...")
 
             shipped = load_bundle()
-            v0 = verify_bundle(shipped, plane)
-            print(f"shipped examples/example_bundle.json verifies: "
-                  f"ok={v0['ok']}")
+            v0 = verify_bundle(shipped)  # no store: single-bundle offline
+            print(f"shipped examples/example_bundle.json verifies "
+                  f"without a snapshot store: ok={v0['ok']}")
             if not v0["ok"]:
                 failures.append("shipped example bundle failed verification")
 
@@ -85,7 +95,19 @@ def main() -> int:
             t3["bundle_digest"] = bundle_digest(t3)
             tampers["anchor_swap_rehashed"] = t3
 
-            with serve_diligence(plane, scripted_llm_factory()) as server:
+            t4 = copy.deepcopy(bundle)
+            t4["snapshot_material"]["payload"]["market_data"][
+                "current_price"]["usd"] = 999.0
+            t4["bundle_digest"] = bundle_digest(t4)
+            tampers["material_flip_rehashed"] = t4
+            v4 = verify_bundle(t4)  # caught even with no store present
+            named4 = [f["check"] for f in v4["failures"]]
+            print(f"tamper material_flip_rehashed (no store): "
+                  f"ok={v4['ok']} failed={named4}")
+            if v4["ok"] or "snapshot_material" not in named4:
+                failures.append("material tamper not caught offline")
+
+            with serve_diligence(plane, cassette_llm_factory()) as server:
                 base = f"http://127.0.0.1:{server.server_address[1]}"
                 status, body = post(base, "/verify", {"bundle": bundle})
                 v = json.loads(body)
@@ -114,7 +136,7 @@ def main() -> int:
     if failures:
         print("RESULT: FAIL - " + "; ".join(failures))
         return 1
-    print("RESULT: PASS - clean bundle verifies, 3/3 tampers caught, "
+    print("RESULT: PASS - clean bundle verifies, 4/4 tampers caught, "
           "tampered renders refused with 422")
     return 0
 

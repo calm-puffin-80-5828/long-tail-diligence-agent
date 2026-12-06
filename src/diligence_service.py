@@ -57,9 +57,23 @@
   数据本身真实性的场景 (验证只保证包与快照、快照与 rubric 重导
   一致, 快照内容是否属实仍信任上游 CoinGecko —— Rekor 同理:
   密码学校验的是日志完整性, 不是工件内容为真);
-  快照仓本身不可信且验证方拿不到原始 payload 的场景 (验证须
-  能按 snapshot_id 取回 payload 并复核其内容寻址); rubric 升版
-  后旧包按设计不可验 (fail-closed, 须用旧版本代码重导)。
+  rubric 升版后旧包按设计不可验 (fail-closed, 须用旧版本代码
+  重导)。
+
+2026-12-06 轮追加 (sigstore/cosign 6,506 stars, Apache-2.0;
+读 verify_bundle.go VerifyNewBundle + tlog.go
+VerifyTLogEntryOffline): 证据随包走 —— 包可嵌入
+snapshot_material {key, data_class, payload}, 验证方只备信任锚
+(rubric 代码+版本钉扎+内容寻址哈希) 即可单包离线验证, 不必
+能按 snapshot_id 查仓; 仓在场时两源交叉核对, 皆无时点名
+失败 (cosign 缺包含证明即报错的同一纪律)。嵌入单源时
+upstream_time 锚定 payload 自带 last_updated, fetched_wall
+只受 skew 下限约束 (本地观测时间无离线锚); snapshot_id 钉死
+64 位小写 hex 防类型混淆 (二评 Token Harbor 抓点, 本地复现
+后采纳两项、驳回一项: 自洽 id 非绕过 —— 重导确实从 payload
+重算决策并逐字段比对, 伪造包须同时伪造自洽的决策/锚点/
+溯源, 即产出一份对该 payload 正确的报告, payload 真实性
+本就不在验证边界内)。
 """
 from __future__ import annotations
 
@@ -79,8 +93,9 @@ from diligence_core import (  # noqa: E402
     RUBRIC_VERSION, VERDICT_LABELS, build_diligence, build_diligence_v5,
     evaluate_rubric, ingest_extended, narrative_reward)
 from durable_plane import (  # noqa: E402
-    ClockSkewError, DurablePlane, MissingUpstreamTimeError,
-    StaleSnapshotError, UnknownDataClassError, UpstreamStaleError)
+    SKEW_TOLERANCE_S, ClockSkewError, DurablePlane,
+    MissingUpstreamTimeError, StaleSnapshotError, UnknownDataClassError,
+    UpstreamStaleError, extract_upstream_time)
 from grounded_report import DataError, FactStore, GroundingError  # noqa: E402
 from snapshot_plane import canonical_json, snapshot_id_for  # noqa: E402
 from span_anchoring import Anchor, verify_anchored  # noqa: E402
@@ -108,11 +123,53 @@ def bundle_digest(bundle: dict) -> str:
     return hashlib.sha256(_DIGEST_DOMAIN + _canonical_bytes(material)).hexdigest()
 
 
-def make_bundle(result: dict) -> dict:
+def snapshot_material_from(snap) -> dict:
+    """快照 -> 可嵌入包内的验证材料 {key, data_class, payload}。
+
+    学 sigstore/cosign 的 bundle 形态 (VerificationMaterial 随包走,
+    验证方只备信任锚): payload 经规范 JSON 往返深拷贝, 保证嵌入
+    形态与内容寻址哈希所见字节一致、无别名共享。
+    """
+    return {"key": snap.key, "data_class": snap.data_class,
+            "payload": json.loads(canonical_json(snap.payload))}
+
+
+def _material_error(material, snapshot_id, key):
+    """嵌入材料形状+绑定校验。返回错误字符串, 无误返回 None。"""
+    if not isinstance(material, dict):
+        return f"snapshot_material is not an object: {type(material).__name__}"
+    if set(material) != {"key", "data_class", "payload"}:
+        return (f"snapshot_material fields {sorted(material)!r} != "
+                f"['data_class', 'key', 'payload']; unverified fields "
+                f"are not allowed in verification material")
+    if not isinstance(material["key"], str) or not material["key"]:
+        return "snapshot_material.key is not a non-empty string"
+    if not isinstance(material["data_class"], str) \
+            or not material["data_class"]:
+        return "snapshot_material.data_class is not a non-empty string"
+    if not isinstance(material["payload"], dict):
+        return "snapshot_material.payload is not an object"
+    if material["key"] != key:
+        return (f"snapshot_material key {material['key']!r} != "
+                f"bundle key {key!r}")
+    recomputed = snapshot_id_for(material["key"], material["data_class"],
+                                 material["payload"])
+    if recomputed != snapshot_id:
+        return (f"embedded snapshot material does not hash to "
+                f"snapshot_id: material hashes to {recomputed[:16]}…, "
+                f"bundle claims {str(snapshot_id)[:16]}…")
+    return None
+
+
+def make_bundle(result: dict, snapshot_material: dict | None = None) -> dict:
     """build_diligence 结果 -> 可验证发布包 (成功与弃权两种形态)。
 
     弃权包只承载决策记录: 叙述弃权依赖 LLM 当轮表现, 验证方无法
     重导「LLM 曾失败」, 故弃权包的验证范围明示为决策正确性。
+
+    snapshot_material 给定时嵌入包内 (摘要覆盖): 材料必须哈希到
+    包的 snapshot_id, 否则生产时即抛 ValueError —— 绝不发出自带
+    材料与决策对不上的包。嵌入后单包即可离线验证, 不依赖快照仓。
     """
     if result.get("abstained"):
         bundle = {
@@ -137,6 +194,14 @@ def make_bundle(result: dict) -> dict:
         for extra in ("fetched_wall", "upstream_time"):
             if extra in result:
                 bundle[extra] = result[extra]
+    if snapshot_material is not None:
+        error = _material_error(snapshot_material, bundle["snapshot_id"],
+                                bundle["key"])
+        if error:
+            raise ValueError(f"refusing to bundle mismatched material: "
+                             f"{error}")
+        bundle["snapshot_material"] = json.loads(
+            canonical_json(snapshot_material))
     bundle["bundle_digest"] = bundle_digest(bundle)
     return bundle
 
@@ -145,13 +210,22 @@ def _fail(check: str, detail: str) -> dict:
     return {"check": check, "detail": detail}
 
 
-def verify_bundle(bundle, plane: DurablePlane) -> dict:
+def verify_bundle(bundle, plane: DurablePlane | None = None) -> dict:
     """离线验证发布包。返回 {ok, failures, checks}。
 
     Rekor 式组合校验: 每项独立执行、失败点名、收集全部失败
     (Rekor 逐项抛错即停; 本服务收集全部供录屏演示一次看清所有
     破损点 —— 有意分歧, ok 判定仍是零失败才通过)。
     验证不查新鲜度: 新鲜度是发布门禁, 验证只管完整性与重导一致。
+
+    快照材料来源 (cosign bundle 式, 2026-12-06 轮): 包内嵌入的
+    snapshot_material 是随包走的证据, 验证方的信任锚是 rubric
+    代码+版本钉扎与内容寻址哈希; plane 给定时再与快照仓交叉
+    核对 (两源不一致即失败)。两者皆无时点名失败
+    (snapshot material not provided), 绝不静默跳过快照校验。
+    嵌入单源时 upstream_time 锚定到 payload 自带上游时间戳
+    (last_updated), fetched_wall 只受 skew 下限约束 (本地观测
+    时间无离线锚, 是嵌入路径唯一弱于仓源的声明)。
     """
     failures: list = []
     checks: list = []
@@ -168,7 +242,8 @@ def verify_bundle(bundle, plane: DurablePlane) -> dict:
     # ---- 1) 结构与版本钉扎 (缺证明直接失败, 不跳过)
     _TOP_FIELDS = {"bundle_version", "abstained", "reason", "snapshot_id",
                    "key", "text", "anchors", "provenance", "decision",
-                   "fetched_wall", "upstream_time", "bundle_digest"}
+                   "fetched_wall", "upstream_time", "bundle_digest",
+                   "snapshot_material"}
 
     def structure():
         if not isinstance(bundle, dict):
@@ -188,6 +263,14 @@ def verify_bundle(bundle, plane: DurablePlane) -> dict:
                 f"verifier knows {BUNDLE_VERSION!r}")
         if not isinstance(bundle["abstained"], bool):
             raise _CheckFailed("abstained is not a boolean")
+        sid = bundle["snapshot_id"]
+        if not isinstance(sid, str) or len(sid) != 64 or \
+                any(c not in "0123456789abcdef" for c in sid):
+            raise _CheckFailed(
+                f"snapshot_id {sid!r} is not a 64-char lowercase hex "
+                f"digest; refusing type-confused snapshot ids")
+        if not isinstance(bundle["key"], str) or not bundle["key"]:
+            raise _CheckFailed("key is not a non-empty string")
         if not isinstance(bundle["decision"], dict):
             raise _CheckFailed("decision is not an object")
         rubric = bundle["decision"].get("rubric_version")
@@ -195,6 +278,17 @@ def verify_bundle(bundle, plane: DurablePlane) -> dict:
             raise _CheckFailed(
                 f"rubric_version {rubric!r} != verifier {RUBRIC_VERSION!r}; "
                 f"refusing to verify under a different rubric (downgrade guard)")
+        if "snapshot_material" in bundle:
+            material = bundle["snapshot_material"]
+            if not isinstance(material, dict) \
+                    or set(material) != {"key", "data_class", "payload"}:
+                raise _CheckFailed(
+                    "snapshot_material must be an object with exactly "
+                    "{key, data_class, payload}; unverified fields are "
+                    "not allowed in verification material")
+            if not isinstance(material["payload"], dict):
+                raise _CheckFailed("snapshot_material.payload is not "
+                                   "an object")
         if bundle["abstained"]:
             # 弃权包形态绑定: 携带叙述字段的混合包拒绝 (防翻转 abstained
             # 标志绕过叙述校验后仍借叙述字段展示未验内容)
@@ -227,30 +321,102 @@ def verify_bundle(bundle, plane: DurablePlane) -> dict:
                 f"{bundle['bundle_digest'][:16]}…, recomputed {actual[:16]}…")
     run("digest", digest)
 
-    # ---- 3) 快照内容寻址复核 (安全根之一: id 必须等于内容哈希)
+    # ---- 3) 快照材料: 嵌入证据先验哈希, 仓作第二源交叉核对
     snap_holder: dict = {}
 
+    def snapshot_material():
+        material = bundle.get("snapshot_material")
+        if material is None:
+            checks.append("snapshot_material(absent: store-only bundle)")
+            return
+        error = _material_error(material, bundle["snapshot_id"],
+                                bundle["key"])
+        if error:
+            raise _CheckFailed(error)
+        snap_holder["embedded"] = material
+    run("snapshot_material", snapshot_material)
+
     def snapshot_binding():
-        snap = plane.get(bundle["snapshot_id"])  # KeyError -> 点名失败
-        snap_holder["snap"] = snap
-        recomputed = snapshot_id_for(snap.key, snap.data_class, snap.payload)
-        if recomputed != snap.snapshot_id:
+        store_snap = None
+        if plane is not None:
+            try:
+                store_snap = plane.get(bundle["snapshot_id"])
+            except KeyError:
+                store_snap = None  # 仓无此快照: 有嵌入材料仍可单包验
+        embedded = snap_holder.get("embedded")
+        if store_snap is None and embedded is None:
             raise _CheckFailed(
-                f"snapshot store content does not hash to its id: "
-                f"stored {snap.snapshot_id[:16]}…, recomputed "
-                f"{recomputed[:16]}… (store tampered or corrupt)")
-        if snap.key != bundle["key"]:
-            raise _CheckFailed(
-                f"bundle key {bundle['key']!r} != snapshot key {snap.key!r}")
+                "snapshot material not provided: bundle carries no "
+                "embedded snapshot_material and no snapshot store entry "
+                f"resolves snapshot_id {str(bundle['snapshot_id'])[:16]}…")
         if bundle["decision"].get("snapshot_id") != bundle["snapshot_id"]:
             raise _CheckFailed("decision.snapshot_id != bundle.snapshot_id")
-        # 附带时间字段若出现必须与快照一致 (摘要覆盖但语义也要验)
-        for field_name, snap_value in (("fetched_wall", snap.fetched_wall),
-                                       ("upstream_time", snap.upstream_time)):
-            if field_name in bundle and bundle[field_name] != snap_value:
+        if store_snap is not None:
+            snap = store_snap
+            recomputed = snapshot_id_for(snap.key, snap.data_class,
+                                         snap.payload)
+            if recomputed != snap.snapshot_id:
                 raise _CheckFailed(
-                    f"bundle.{field_name} {bundle[field_name]!r} != "
-                    f"snapshot {snap_value!r}")
+                    f"snapshot store content does not hash to its id: "
+                    f"stored {snap.snapshot_id[:16]}…, recomputed "
+                    f"{recomputed[:16]}… (store tampered or corrupt)")
+            if snap.key != bundle["key"]:
+                raise _CheckFailed(
+                    f"bundle key {bundle['key']!r} != snapshot key "
+                    f"{snap.key!r}")
+            if embedded is not None:
+                if snap.data_class != embedded["data_class"] or \
+                        canonical_json(snap.payload) != \
+                        canonical_json(embedded["payload"]):
+                    raise _CheckFailed(
+                        "embedded snapshot_material disagrees with "
+                        "snapshot store content")
+                checks.append("snapshot_source: embedded+store "
+                              "cross-checked")
+            else:
+                checks.append("snapshot_source: store")
+            # 附带时间字段若出现必须与快照一致 (摘要覆盖但语义也要验)
+            for field_name, snap_value in (
+                    ("fetched_wall", snap.fetched_wall),
+                    ("upstream_time", snap.upstream_time)):
+                if field_name in bundle and bundle[field_name] != snap_value:
+                    raise _CheckFailed(
+                        f"bundle.{field_name} {bundle[field_name]!r} != "
+                        f"snapshot {snap_value!r}")
+            snap_holder["snap"] = snap
+        else:
+            # 嵌入单源的时间锚定: upstream_time 必须对上 payload 自带
+            # 的上游时间戳 (last_updated), fetched_wall 不得早于上游
+            # 时间超 skew 容差 —— 时间声明不能只靠摘要自洽
+            if "upstream_time" in bundle:
+                derived = extract_upstream_time(embedded["payload"])
+                if derived is None:
+                    raise _CheckFailed(
+                        "bundle claims upstream_time but embedded "
+                        "payload carries no parseable upstream timestamp")
+                if not isinstance(bundle["upstream_time"], (int, float)) \
+                        or isinstance(bundle["upstream_time"], bool) \
+                        or abs(bundle["upstream_time"] - derived) > 1.0:
+                    raise _CheckFailed(
+                        f"bundle.upstream_time "
+                        f"{bundle['upstream_time']!r} != payload upstream "
+                        f"time {derived!r}")
+            if "fetched_wall" in bundle and "upstream_time" in bundle:
+                if not isinstance(bundle["fetched_wall"], (int, float)) \
+                        or isinstance(bundle["fetched_wall"], bool):
+                    raise _CheckFailed("fetched_wall is not a number")
+                if bundle["fetched_wall"] < \
+                        bundle["upstream_time"] - SKEW_TOLERANCE_S:
+                    raise _CheckFailed(
+                        f"fetched_wall {bundle['fetched_wall']!r} "
+                        f"precedes upstream_time "
+                        f"{bundle['upstream_time']!r} beyond skew "
+                        f"tolerance {SKEW_TOLERANCE_S:.0f}s")
+            checks.append("snapshot_source: embedded (single-bundle "
+                          "offline; upstream time anchored to payload)")
+            snap_holder["snap"] = _EmbeddedSnap(
+                payload=embedded["payload"], key=embedded["key"],
+                snapshot_id=bundle["snapshot_id"])
     run("snapshot_binding", snapshot_binding)
     if "snap" not in snap_holder:
         return {"ok": False, "failures": failures, "checks": checks}
@@ -350,6 +516,15 @@ def verify_bundle(bundle, plane: DurablePlane) -> dict:
                       "verifies decision only)")
 
     return {"ok": not failures, "failures": failures, "checks": checks}
+
+
+class _EmbeddedSnap:
+    """嵌入材料拼出的最小快照视图 (重导只用 payload/key/id)。"""
+
+    def __init__(self, payload, key, snapshot_id):
+        self.payload = payload
+        self.key = key
+        self.snapshot_id = snapshot_id
 
 
 class _CheckFailed(Exception):
@@ -529,7 +704,10 @@ def _make_handler(plane: DurablePlane, llm_fn):
                         return
                     result = build_diligence_v5(
                         plane, key, llm_fn, body.get("data_class", "price"))
-                    self._send_json(200, make_bundle(result))
+                    sid = result["decision"]["snapshot_id"] \
+                        if result.get("abstained") else result["snapshot_id"]
+                    material = snapshot_material_from(plane.get(sid))
+                    self._send_json(200, make_bundle(result, material))
                 elif path == "/verify":
                     if "bundle" not in body:
                         self._send_json(422, {"error": "MissingBundle",

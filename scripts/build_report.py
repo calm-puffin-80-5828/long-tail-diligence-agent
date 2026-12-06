@@ -15,7 +15,6 @@ from __future__ import annotations
 import html
 import os
 import sys
-import tempfile
 from datetime import datetime, timezone
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +23,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from diligence_service import verify_bundle  # noqa: E402
-from offline_plane import BONK_KEY, load_bundle, load_payload, make_plane  # noqa: E402
+from offline_plane import load_bundle, load_payload  # noqa: E402
 
 
 def iso(epoch: float) -> str:
@@ -137,7 +136,7 @@ bundle below passed offline verification.</p>
 <tr><th>bundle_digest</th><td>{html.escape(bundle['bundle_digest'])}</td></tr>
 <tr><th>fetched</th><td>{iso(bundle['fetched_wall'])}</td></tr>
 <tr><th>upstream</th><td>{iso(bundle['upstream_time'])}</td></tr>
-<tr><th>offline verification</th><td>PASS (verify_bundle ok=true at build time)</td></tr>
+<tr><th>offline verification</th><td>PASS (single-bundle verify_bundle ok=true at build time, no snapshot store)</td></tr>
 </table>
 <p>Reproduce: <code>python3 scripts/build_report.py</code> ·
 Tamper test: <code>python3 scripts/tamper_repro.py</code> ·
@@ -149,13 +148,9 @@ Look up one fact: <code>python3 scripts/show_source.py price_usd</code></p>
 def main() -> int:
     bundle = load_bundle()
     payload = load_payload("payload_bonk.json")
-    with tempfile.TemporaryDirectory() as tmp:
-        plane = make_plane(os.path.join(tmp, "snap.db"))
-        try:
-            plane.fetch(BONK_KEY, "price")  # seed snapshot store
-            verdict = verify_bundle(bundle, plane)
-        finally:
-            plane.store.close()
+    # Single-bundle offline verification: the shipped bundle carries
+    # its own snapshot material, so no snapshot store is seeded.
+    verdict = verify_bundle(bundle)
     if not verdict["ok"]:
         print(f"REFUSED: bundle failed verification: {verdict['failures']}")
         return 1

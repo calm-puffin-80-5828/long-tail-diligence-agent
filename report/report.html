@@ -21,10 +21,10 @@ bundle below passed offline verification.</p>
 <tr><td>liquidity</td><td>scored</td><td>流动性充足</td><td>10.0</td><td><a href=#src-volume_to_mcap>volume_to_mcap</a></td><td>量市比 0.2733</td></tr><tr><td>dilution</td><td>scored</td><td>稀释压力低</td><td>10.0</td><td><a href=#src-mcap_to_fdv>mcap_to_fdv</a></td><td>市值/FDV 1.0000</td></tr><tr><td>volatility</td><td>scored</td><td>波动高</td><td>65.0</td><td><a href=#src-change_24h_pct>change_24h_pct</a></td><td>|24h| 18.05%</td></tr><tr><td>size</td><td>scored</td><td>中盘</td><td>30.0</td><td><a href=#src-market_cap_usd>market_cap_usd</a></td><td>市值 $146,492,511</td></tr><tr><td>drawdown</td><td>scored</td><td>回撤极深</td><td>90.0</td><td><a href=#src-ath_change_pct>ath_change_pct</a></td><td>距 ATH -97.14%</td></tr></table>
 <p>Rubric longtail-rubric-1.1.0 · decision a0afc33127fc58a8b4586ccfd8ef73d7
 · snapshot 591cdb893ca9c56b…
-· bundle digest aed88f3d4ac294a6…</p>
+· bundle digest c38d71e9e988f15f…</p>
 </section>
 <h2>Narrative (verified text, numbers linked)</h2>
-<p>尽调结论:谨慎(综合风险分 <a class="fact" href="#src-risk_composite">35.8</a>, 证据覆盖率 <a class="fact" href="#src-coverage_pct">+100.00%</a>)。现价 <a class="fact" href="#src-price_usd">$0.00000166</a>, 市值 <a class="fact" href="#src-market_cap_usd">$146,492,511.00</a>, 二十四小时成交额 <a class="fact" href="#src-volume_24h_usd">$40,036,460.00</a>。流动性维度为流动性充足, 量市比 <a class="fact" href="#src-volume_to_mcap">0.2733</a>。稀释维度为稀释压力低, 市值与 FDV 之比 <a class="fact" href="#src-mcap_to_fdv">1.0000</a>。距历史高点 <a class="fact" href="#src-ath_change_pct">-97.14%</a>, 回撤维度为回撤极深。</p>
+<p>尽调结论:谨慎(综合风险分 <a class="fact" href="#src-risk_composite">35.8</a>, 证据覆盖率 <a class="fact" href="#src-coverage_pct">+100.00%</a>)。现价 <a class="fact" href="#src-price_usd">$0.00000166</a>，市值 <a class="fact" href="#src-market_cap_usd">$146,492,511.00</a>，流动性维度为流动性充足，量市比 <a class="fact" href="#src-volume_to_mcap">0.2733</a>。稀释维度为稀释压力低，市值与完全稀释估值之比 <a class="fact" href="#src-mcap_to_fdv">1.0000</a>，规模维度为中盘。波动维度为波动高，二十四小时涨跌幅 <a class="fact" href="#src-change_24h_pct">-18.05%</a>，回撤维度为回撤极深，距历史高点变化 <a class="fact" href="#src-ath_change_pct">-97.14%</a>。</p>
 <h2>Sources</h2>
 <section class="source" id="src-price_usd"><h3>price_usd</h3><table><tr><th>fact</th><td>price_usd</td></tr><tr><th>report value</th><td>1.66e-06 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.current_price.usd</td></tr><tr><th>raw payload value</th><td>1.66e-06</td></tr></table></section>
 <section class="source" id="src-market_cap_usd"><h3>market_cap_usd</h3><table><tr><th>fact</th><td>market_cap_usd</td></tr><tr><th>report value</th><td>146492511.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.market_cap.usd</td></tr><tr><th>raw payload value</th><td>146492511</td></tr></table></section>
@@ -46,10 +46,10 @@ bundle below passed offline verification.</p>
 <tr><th>bundle version</th><td>longtail-bundle-1</td></tr>
 <tr><th>key</th><td>coingecko:/coins/bonk</td></tr>
 <tr><th>snapshot_id</th><td>591cdb893ca9c56bb3e8f985ac3bab854f2c553bd822e3a7ccebe2c2abdfd6df</td></tr>
-<tr><th>bundle_digest</th><td>aed88f3d4ac294a67e330df6ba9d479dc8968c063f9f5c41926a6da42065a750</td></tr>
+<tr><th>bundle_digest</th><td>c38d71e9e988f15fe29a35faf9c80206fe9ccffe91178b100652fab6b10b5473</td></tr>
 <tr><th>fetched</th><td>2026-12-05T13:44:34Z</td></tr>
 <tr><th>upstream</th><td>2026-12-05T13:43:51Z</td></tr>
-<tr><th>offline verification</th><td>PASS (verify_bundle ok=true at build time)</td></tr>
+<tr><th>offline verification</th><td>PASS (single-bundle verify_bundle ok=true at build time, no snapshot store)</td></tr>
 </table>
 <p>Reproduce: <code>python3 scripts/build_report.py</code> ·
 Tamper test: <code>python3 scripts/tamper_repro.py</code> ·

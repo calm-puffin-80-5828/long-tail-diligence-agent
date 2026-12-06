@@ -23,8 +23,10 @@ from diligence_core import (  # noqa: E402
     ingest_extended)
 from diligence_service import (  # noqa: E402
     BUNDLE_VERSION, bundle_digest, make_bundle, render_diligence_html,
-    serve_diligence, verify_bundle)
-from durable_plane import DurablePlane, DurableSnapshotStore  # noqa: E402
+    serve_diligence, snapshot_material_from, verify_bundle)
+from durable_plane import (  # noqa: E402
+    DurablePlane, DurableSnapshot, DurableSnapshotStore)
+from snapshot_plane import canonical_json  # noqa: E402
 from grounded_report import Fact, FactStore, _format_value  # noqa: E402
 from span_anchoring import render_with_anchors  # noqa: E402
 
@@ -323,6 +325,144 @@ class TamperTest(ServiceCase):
         self.assertIn("rederive_decision", failed)
 
 
+class EmbeddedMaterialTest(ServiceCase):
+    """自带验证材料 (cosign bundle 式): 单包离线可验, 缺材料点名失败。"""
+
+    def embedded_bundle(self, key="tailcoin"):
+        result = build_diligence_v5(self.plane, key, clean_llm)
+        self.assertFalse(result["abstained"], result)
+        snap = self.plane.get(result["snapshot_id"])
+        return make_bundle(result, snapshot_material_from(snap))
+
+    def test_embedded_bundle_verifies_without_store(self):
+        b = self.embedded_bundle()
+        self.assertIn("snapshot_material", b)
+        b2 = json.loads(json.dumps(b, ensure_ascii=False))
+        verdict = verify_bundle(b2)  # 无 plane: 只靠包内材料 + rubric
+        self.assertTrue(verdict["ok"], verdict)
+        self.assertEqual(verdict["failures"], [])
+
+    def test_embedded_bundle_verifies_with_store_crosscheck(self):
+        b = self.embedded_bundle()
+        verdict = verify_bundle(b, self.plane)
+        self.assertTrue(verdict["ok"], verdict)
+
+    def test_tampered_embedded_payload_caught(self):
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["snapshot_material"]["payload"]["market_data"][
+            "current_price"]["usd"] = 999.0
+        forged["bundle_digest"] = bundle_digest(forged)  # 摘要重算也过不了
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("snapshot_material", failed)
+
+    def test_wrong_data_class_caught(self):
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["snapshot_material"]["data_class"] = "metadata"
+        forged["bundle_digest"] = bundle_digest(forged)
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("snapshot_material", failed)
+
+    def test_legacy_bundle_without_material_needs_store(self):
+        b = self.good_bundle()  # 旧形态: 无嵌入材料
+        self.assertNotIn("snapshot_material", b)
+        verdict = verify_bundle(b)  # 无仓无材料: 点名失败, 不静默放行
+        self.assertFalse(verdict["ok"], verdict)
+        details = " ".join(f["detail"] for f in verdict["failures"])
+        self.assertIn("snapshot material not provided", details)
+        self.assertTrue(verify_bundle(b, self.plane)["ok"])  # 有仓仍可验
+
+    def test_make_bundle_rejects_mismatched_material(self):
+        result = build_diligence_v5(self.plane, "tailcoin", clean_llm)
+        other = build_diligence_v5(self.plane, "othercoin", clean_llm)
+        wrong = snapshot_material_from(self.plane.get(other["snapshot_id"]))
+        with self.assertRaises(ValueError):
+            make_bundle(result, wrong)
+
+    def test_unknown_material_subfield_rejected(self):
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["snapshot_material"]["note"] = "trust me"
+        forged["bundle_digest"] = bundle_digest(forged)
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("structure", failed)
+
+    def test_store_embedded_disagreement_caught(self):
+        b = self.embedded_bundle()
+        snap = self.plane.get(b["snapshot_id"])
+        tampered_payload = copy.deepcopy(snap.payload)
+        tampered_payload["market_data"]["current_price"]["usd"] = 1.0
+        evil = DurableSnapshot(
+            snapshot_id=snap.snapshot_id, key=snap.key,
+            data_class=snap.data_class, fetched_mono=snap.fetched_mono,
+            first_fetched_mono=snap.first_fetched_mono,
+            fetched_wall=snap.fetched_wall,
+            first_fetched_wall=snap.first_fetched_wall,
+            upstream_time=snap.upstream_time, boot_id=snap.boot_id,
+            payload_json=canonical_json(tampered_payload))
+        # put() 的 upsert 按设计不改 payload (内容寻址不可变), 仓损坏
+        # 只能发生在 DB 层: 直改 payload_json 模拟仓被换内容
+        import sqlite3
+        conn = sqlite3.connect(self.store.path)
+        conn.execute("UPDATE snapshots SET payload_json = ? "
+                     "WHERE snapshot_id = ?",
+                     (evil.payload_json, evil.snapshot_id))
+        conn.commit()
+        conn.close()
+        verdict = verify_bundle(b, self.plane)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("snapshot_binding", failed)
+
+    def test_snapshot_id_format_pinned(self):
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["snapshot_id"] = "not-a-hash"
+        forged["decision"]["snapshot_id"] = "not-a-hash"
+        forged["bundle_digest"] = bundle_digest(forged)
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("structure", failed)
+
+    def test_upstream_time_anchored_to_payload(self):
+        # 二评抓点: 嵌入单源时 upstream_time 须与 payload 自带
+        # last_updated 对上, 改时间重算摘要也过不了
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["upstream_time"] = forged["upstream_time"] + 86400.0
+        forged["bundle_digest"] = bundle_digest(forged)
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("snapshot_binding", failed)
+
+    def test_fetched_before_upstream_caught(self):
+        b = self.embedded_bundle()
+        forged = copy.deepcopy(b)
+        forged["fetched_wall"] = forged["upstream_time"] - 3600.0
+        forged["bundle_digest"] = bundle_digest(forged)
+        verdict = verify_bundle(forged)
+        self.assertFalse(verdict["ok"], verdict)
+        failed = {f["check"] for f in verdict["failures"]}
+        self.assertIn("snapshot_binding", failed)
+
+    def test_abstention_bundle_embeds_material(self):
+        result = build_diligence_v5(self.plane, "tailcoin", bad_llm)
+        self.assertTrue(result["abstained"])
+        snap = self.plane.get(result["decision"]["snapshot_id"])
+        bundle = make_bundle(result, snapshot_material_from(snap))
+        verdict = verify_bundle(bundle)  # 弃权包同样单包可验决策
+        self.assertTrue(verdict["ok"], verdict)
+
+
 class FormatTest(ServiceCase):
     def test_subcent_fixed_notation(self):
         cases = {1.7e-06: "$0.0000017", 0.00001234: "$0.00001234",
@@ -373,6 +513,8 @@ class HttpTest(ServiceCase):
         self.assertEqual(status, 200, body)
         bundle = json.loads(body)
         self.assertEqual(bundle["bundle_version"], BUNDLE_VERSION)
+        self.assertIn("snapshot_material", bundle)
+        self.assertTrue(verify_bundle(bundle)["ok"])  # 服务产出单包可验
         status, body = self.call("POST", "/verify", {"bundle": bundle})
         self.assertEqual(status, 200)
         self.assertTrue(json.loads(body)["ok"])
