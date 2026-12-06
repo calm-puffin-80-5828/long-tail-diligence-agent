@@ -1,0 +1,245 @@
+{
+ "bundle_version": "longtail-bundle-1",
+ "abstained": false,
+ "snapshot_id": "591cdb893ca9c56bb3e8f985ac3bab854f2c553bd822e3a7ccebe2c2abdfd6df",
+ "key": "coingecko:/coins/bonk",
+ "text": "尽调结论:谨慎(综合风险分 35.8, 证据覆盖率 +100.00%)。现价 $0.00000166, 市值 $146,492,511.00, 二十四小时成交额 $40,036,460.00。流动性维度为流动性充足, 量市比 0.2733。稀释维度为稀释压力低, 市值与 FDV 之比 1.0000。距历史高点 -97.14%, 回撤维度为回撤极深。",
+ "anchors": [
+  {
+   "fact_id": "risk_composite",
+   "exact": "35.8",
+   "start": 14,
+   "end": 18,
+   "prefix": "尽调结论:谨慎(综合风险分 ",
+   "suffix": ", 证据覆盖率 +100.00%)。现价 $0.00000166",
+   "spec": ""
+  },
+  {
+   "fact_id": "coverage_pct",
+   "exact": "+100.00%",
+   "start": 26,
+   "end": 34,
+   "prefix": "尽调结论:谨慎(综合风险分 35.8, 证据覆盖率 ",
+   "suffix": ")。现价 $0.00000166, 市值 $146,492,51",
+   "spec": ""
+  },
+  {
+   "fact_id": "price_usd",
+   "exact": "$0.00000166",
+   "start": 39,
+   "end": 50,
+   "prefix": "(综合风险分 35.8, 证据覆盖率 +100.00%)。现价 ",
+   "suffix": ", 市值 $146,492,511.00, 二十四小时成交额 $",
+   "spec": ""
+  },
+  {
+   "fact_id": "market_cap_usd",
+   "exact": "$146,492,511.00",
+   "start": 55,
+   "end": 70,
+   "prefix": "盖率 +100.00%)。现价 $0.00000166, 市值 ",
+   "suffix": ", 二十四小时成交额 $40,036,460.00。流动性维度为",
+   "spec": ""
+  },
+  {
+   "fact_id": "volume_24h_usd",
+   "exact": "$40,036,460.00",
+   "start": 81,
+   "end": 95,
+   "prefix": "6, 市值 $146,492,511.00, 二十四小时成交额 ",
+   "suffix": "。流动性维度为流动性充足, 量市比 0.2733。稀释维度为稀释",
+   "spec": ""
+  },
+  {
+   "fact_id": "volume_to_mcap",
+   "exact": "0.2733",
+   "start": 113,
+   "end": 119,
+   "prefix": "$40,036,460.00。流动性维度为流动性充足, 量市比 ",
+   "suffix": "。稀释维度为稀释压力低, 市值与 FDV 之比 1.0000。距",
+   "spec": ""
+  },
+  {
+   "fact_id": "mcap_to_fdv",
+   "exact": "1.0000",
+   "start": 143,
+   "end": 149,
+   "prefix": "比 0.2733。稀释维度为稀释压力低, 市值与 FDV 之比 ",
+   "suffix": "。距历史高点 -97.14%, 回撤维度为回撤极深。",
+   "spec": ""
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "exact": "-97.14%",
+   "start": 156,
+   "end": 163,
+   "prefix": "为稀释压力低, 市值与 FDV 之比 1.0000。距历史高点 ",
+   "suffix": ", 回撤维度为回撤极深。",
+   "spec": ""
+  }
+ ],
+ "provenance": [
+  {
+   "fact_id": "price_usd",
+   "value": 1.66e-06,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.current_price.usd"
+  },
+  {
+   "fact_id": "market_cap_usd",
+   "value": 146492511.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.market_cap.usd"
+  },
+  {
+   "fact_id": "fdv_usd",
+   "value": 146492511.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.fully_diluted_valuation.usd"
+  },
+  {
+   "fact_id": "volume_24h_usd",
+   "value": 40036460.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.total_volume.usd"
+  },
+  {
+   "fact_id": "change_24h_pct",
+   "value": -18.04738,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.price_change_percentage_24h"
+  },
+  {
+   "fact_id": "change_7d_pct",
+   "value": -20.26387,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.price_change_percentage_7d"
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "value": -97.14199,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.ath_change_percentage.usd"
+  },
+  {
+   "fact_id": "circulating_supply",
+   "value": 87994263048837.08,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.circulating_supply"
+  },
+  {
+   "fact_id": "total_supply",
+   "value": 87994263048839.08,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.total_supply"
+  },
+  {
+   "fact_id": "market_cap_rank",
+   "value": 170.0,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.market_cap_rank"
+  },
+  {
+   "fact_id": "mcap_to_fdv",
+   "value": 1.0,
+   "unit": "ratio",
+   "origin": "market_cap_usd / fdv_usd  <- market_cap_usd, fdv_usd"
+  },
+  {
+   "fact_id": "volume_to_mcap",
+   "value": 0.2733003873488113,
+   "unit": "ratio",
+   "origin": "volume_24h_usd / market_cap_usd  <- volume_24h_usd, market_cap_usd"
+  },
+  {
+   "fact_id": "supply_ratio",
+   "value": 0.9999999999999772,
+   "unit": "ratio",
+   "origin": "circulating_supply / total_supply  <- circulating_supply, total_supply"
+  },
+  {
+   "fact_id": "coverage_pct",
+   "value": 100.0,
+   "unit": "pct",
+   "origin": "rubric:longtail-rubric-1.1.0"
+  },
+  {
+   "fact_id": "risk_composite",
+   "value": 35.833333333333336,
+   "unit": "score",
+   "origin": "rubric:longtail-rubric-1.1.0"
+  }
+ ],
+ "decision": {
+  "decision_id": "a0afc33127fc58a8b4586ccfd8ef73d7",
+  "rubric_version": "longtail-rubric-1.1.0",
+  "snapshot_id": "591cdb893ca9c56bb3e8f985ac3bab854f2c553bd822e3a7ccebe2c2abdfd6df",
+  "key": "coingecko:/coins/bonk",
+  "intermediate_results": [
+   {
+    "dimension": "liquidity",
+    "state": "scored",
+    "band": "流动性充足",
+    "points": 10.0,
+    "evidence": [
+     "volume_to_mcap"
+    ],
+    "reason": "量市比 0.2733"
+   },
+   {
+    "dimension": "dilution",
+    "state": "scored",
+    "band": "稀释压力低",
+    "points": 10.0,
+    "evidence": [
+     "mcap_to_fdv"
+    ],
+    "reason": "市值/FDV 1.0000"
+   },
+   {
+    "dimension": "volatility",
+    "state": "scored",
+    "band": "波动高",
+    "points": 65.0,
+    "evidence": [
+     "change_24h_pct"
+    ],
+    "reason": "|24h| 18.05%"
+   },
+   {
+    "dimension": "size",
+    "state": "scored",
+    "band": "中盘",
+    "points": 30.0,
+    "evidence": [
+     "market_cap_usd"
+    ],
+    "reason": "市值 $146,492,511"
+   },
+   {
+    "dimension": "drawdown",
+    "state": "scored",
+    "band": "回撤极深",
+    "points": 90.0,
+    "evidence": [
+     "ath_change_pct"
+    ],
+    "reason": "距 ATH -97.14%"
+   }
+  ],
+  "missing_facts": [],
+  "coverage": 1.0,
+  "composite": 35.83,
+  "verdict": "CAUTION",
+  "verdict_label": "谨慎",
+  "rule_fired": "R4 single severe dimension caps verdict",
+  "extreme_scored": false,
+  "timestamp_wall": 1796478274.8626175,
+  "replay_excludes": [
+   "timestamp_wall"
+  ]
+ },
+ "fetched_wall": 1796478274.8589995,
+ "upstream_time": 1796478231.0,
+ "bundle_digest": "aed88f3d4ac294a67e330df6ba9d479dc8968c063f9f5c41926a6da42065a750"
+}
