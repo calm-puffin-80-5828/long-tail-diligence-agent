@@ -1,0 +1,50 @@
+name: attest-evidence
+
+# Builds the evidence artifact, gates on the full test suite and the
+# tamper reproduction, then signs the artifact with GitHub Artifact
+# Attestations (Sigstore). Judges verify with:
+#   gh attestation verify long-tail-evidence.zip \
+#       --repo calm-puffin-80-5828/long-tail-diligence-agent
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full test suite
+        run: python3 -m unittest discover -s tests
+
+      - name: Tamper reproduction (4/4 must be refused)
+        run: python3 scripts/tamper_repro.py
+
+      - name: Rebuild clickable report
+        run: python3 scripts/build_report.py
+
+      - name: Build deterministic evidence artifact
+        run: python3 scripts/build_artifact.py
+
+      - name: Attest artifact provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/long-tail-evidence.zip
+
+      - name: Upload evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: long-tail-evidence
+          path: dist/long-tail-evidence.zip
