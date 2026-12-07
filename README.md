@@ -29,12 +29,49 @@ instead of trusting the bundle's own claims.
 ```bash
 python3 scripts/show_source.py price_usd     # where did this number come from?
 python3 scripts/tamper_repro.py              # inject 4 tampers, watch all 4 get caught
+python3 scripts/demo_rehearsal.py            # every demo step repeated cold/warm/measured, gated
 python3 -m unittest discover -s tests        # full test suite
 ```
 
 Then open `report/report.html` and click any highlighted number:
 it jumps to the source section with the CoinGecko field path,
 the raw payload value, and the formula for computed facts.
+
+## Three more ways to check us (no trust required)
+
+**1. Attack it in your browser.** The GitHub Pages site
+(`calm-puffin-80-5828.github.io/long-tail-diligence-agent`, built by
+`.github/workflows/pages.yml`) runs the same verifier that ships in
+`src/` — extracted mechanically by `demo/build_interactive.py` and
+agreement-tested against the core — entirely client-side
+(Pyodide/WASM). Pick a tamper class, forge a price, toggle rehash:
+the clean bundle verifies, every tamper is refused with the failing
+check named. Regenerate locally: `marimo export html-wasm
+demo/interactive.py -o _site/index.html --mode run` (first load
+fetches Pyodide from CDN).
+
+**2. Watch the terminal evidence.** `demo/tamper.gif` shows the
+source lookup and the 4-tamper refusal run. It is regenerated
+deterministically from `demo/tamper.tape` (`vhs demo/tamper.tape`);
+`demo/tamper.cast` is the same run as copyable text
+(`asciinema play demo/tamper.cast`).
+
+**3. Verify the artifact's origin cryptographically.** CI builds
+`dist/long-tail-evidence.zip` (deterministic: sorted entries, fixed
+timestamps — rebuild with `python3 scripts/build_artifact.py` and
+compare sha256), gates on the full test suite plus
+`tamper_repro.py`, and signs it with GitHub Artifact Attestations
+(Sigstore). Verify the downloaded artifact came from this repo's
+CI at a specific commit:
+
+```bash
+gh attestation verify long-tail-evidence.zip \
+    --repo calm-puffin-80-5828/long-tail-diligence-agent
+```
+
+`demo/sealed-acceptance.json` is the sealed acceptance record of
+the shipped state (111 tests, 4/4 tampers, artifact sha256),
+checkable with the outcome-oracle method it documents.
 
 ## Cold start (clean directory, no network, no API key)
 
@@ -45,7 +82,7 @@ python3 scripts/build_report.py        # verify shipped bundle (no store), rende
 python3 scripts/check_links.py         # every number link resolves to a source
 python3 scripts/tamper_repro.py        # 4/4 tampers caught, renders refused (422)
 python3 scripts/show_source.py --list  # all traceable facts
-python3 -m unittest discover -s tests  # 97 tests
+python3 -m unittest discover -s tests  # 111 tests
 ```
 
 ## How it works
@@ -86,7 +123,7 @@ python3 -m unittest discover -s tests  # 97 tests
   verification fails by name. `POST /render` refuses unverified
   bundles with HTTP 422.
 
-## Test evidence (measured 2026-12-06)
+## Test evidence (measured 2026-12-07)
 
 - `tests/test_diligence_core.py`: **42 tests, all pass**
   (rubric bands, NaN/Inf guards, coverage caps, narrative gate).
@@ -105,6 +142,18 @@ python3 -m unittest discover -s tests  # 97 tests
 - `scripts/check_links.py`: 16 links (12 distinct), 15 source
   sections, every link resolves to a section carrying its
   origin.
+- `tests/test_demo_rehearsal.py`: **14 tests, all pass**
+  (median/p95/MAD-outlier statistics, FLAKY/BROKEN/
+  NONDETERMINISTIC/OVER_BUDGET/PREPARE_FAILED classification,
+  real-subprocess gate).
+- `scripts/demo_rehearsal.py`: cold + warmup + 5 measured runs
+  per demo step, each in a fresh tree copy; all four steps PASS
+  (medians 0.17s/0.03s/0.82s/0.14s, estimated demo wall time
+  1.17s). The rehearsal caught one real variance source on its
+  first run: `tamper_repro` builds a fresh bundle whose digest
+  binds the build timestamp, so the printed digest varies by
+  design — the gate now normalizes only that hex and pins
+  determinism to the shipped bundle bytes.
 
 ## Endpoint tier
 
@@ -144,8 +193,8 @@ Bundled payloads are real responses captured 2026-12-05
 ```
 src/        diligence core + service + narrative cassette (+ vendored plane modules)
 examples/   real BONK/SOLANA payloads + shipped verifiable bundle + narrative cassette
-scripts/    tamper_repro · show_source · build_report · check_links
+scripts/    tamper_repro · show_source · build_report · check_links · demo_rehearsal
 report/     report.html — clickable, source-linked
-tests/      97 tests
+tests/      111 tests
 docs/       endpoint tier audit
 ```
