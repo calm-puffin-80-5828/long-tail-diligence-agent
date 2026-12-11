@@ -25,9 +25,9 @@ from narrative_cassette import (  # noqa: E402
 from diligence_core import build_diligence  # noqa: E402
 
 CTX = {
-    "verdict_label": "谨慎",
+    "verdict_label": "Caution",
     "dimensions": [
-        {"name": "liquidity", "state": "scored", "band": "薄弱",
+        {"name": "liquidity", "state": "scored", "band": "thin liquidity",
          "evidence": ["volume_to_mcap"]},
     ],
     "fact_ids": ["price_usd", "market_cap_usd", "volume_to_mcap"],
@@ -35,7 +35,7 @@ CTX = {
 }
 MODEL = "test-model-1"
 PV = "prompt-v1"
-GOOD = "现价 {{price_usd}}, 市值 {{market_cap_usd}}, 量市比 {{volume_to_mcap}}。"
+GOOD = "Price {{price_usd}}, market cap {{market_cap_usd}}, volume-to-market-cap {{volume_to_mcap}}."
 
 
 def raiser(feedback, context):
@@ -47,7 +47,7 @@ class CassetteKeyTests(unittest.TestCase):
         base = cassette_key("", CTX, MODEL, PV)
         self.assertEqual(len(base), 64)
         self.assertNotEqual(base, cassette_key("fb", CTX, MODEL, PV))
-        ctx2 = dict(CTX, verdict_label="观察")
+        ctx2 = dict(CTX, verdict_label="Watch")
         self.assertNotEqual(base, cassette_key("", ctx2, MODEL, PV))
         self.assertNotEqual(base, cassette_key("", CTX, "other", PV))
         self.assertNotEqual(base, cassette_key("", CTX, MODEL, "prompt-v2"))
@@ -111,26 +111,26 @@ class RecordReplayTests(unittest.TestCase):
         self._record()
         cas = NarrativeCassette(self.path, mode="all", model_label=MODEL,
                                 prompt_version=PV)
-        out = cas.wrap(lambda f, c: "新稿 {{price_usd}}")("", CTX)
-        self.assertEqual(out, "新稿 {{price_usd}}")
+        out = cas.wrap(lambda f, c: "New draft {{price_usd}}")("", CTX)
+        self.assertEqual(out, "New draft {{price_usd}}")
         replay = NarrativeCassette(self.path, mode="none",
                                    model_label=MODEL, prompt_version=PV)
-        self.assertEqual(replay_only(replay)("", CTX), "新稿 {{price_usd}}")
+        self.assertEqual(replay_only(replay)("", CTX), "New draft {{price_usd}}")
 
     def test_refine_trajectory_replays_in_sequence(self):
         def live(feedback, context):
-            return "坏稿 140 美元" if feedback == "" else GOOD
+            return "Bad draft 140 dollars" if feedback == "" else GOOD
 
         cas = NarrativeCassette(self.path, mode="new_episodes",
                                 model_label=MODEL, prompt_version=PV)
         wrapped = cas.wrap(live)
-        self.assertEqual(wrapped("", CTX), "坏稿 140 美元")
-        self.assertEqual(wrapped("违规反馈", CTX), GOOD)
+        self.assertEqual(wrapped("", CTX), "Bad draft 140 dollars")
+        self.assertEqual(wrapped("violation feedback", CTX), GOOD)
         replay = NarrativeCassette(self.path, mode="none",
                                    model_label=MODEL, prompt_version=PV)
         rw = replay_only(replay)
-        self.assertEqual(rw("", CTX), "坏稿 140 美元")
-        self.assertEqual(rw("违规反馈", CTX), GOOD)
+        self.assertEqual(rw("", CTX), "Bad draft 140 dollars")
+        self.assertEqual(rw("violation feedback", CTX), GOOD)
         self.assertEqual(replay.stats["hits"], 2)
 
     def test_empty_response_is_not_recorded(self):
@@ -180,7 +180,7 @@ class CorruptionTests(unittest.TestCase):
     def test_tampered_response_fails_closed(self):
         def edit(data):
             entry = next(iter(data["entries"].values()))
-            entry["response"] = "篡改稿 {{price_usd}}"
+            entry["response"] = "Tampered draft {{price_usd}}"
         self._edit(edit)
         with self.assertRaises(CassetteCorrupt):
             NarrativeCassette(self.path, mode="none", model_label=MODEL,
@@ -189,7 +189,7 @@ class CorruptionTests(unittest.TestCase):
     def test_tampered_feedback_breaks_key_binding(self):
         def edit(data):
             entry = next(iter(data["entries"].values()))
-            entry["feedback"] = "伪造反馈"
+            entry["feedback"] = "forged feedback"
         self._edit(edit)
         with self.assertRaises(CassetteCorrupt):
             NarrativeCassette(self.path, mode="none", model_label=MODEL,

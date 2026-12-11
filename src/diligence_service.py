@@ -491,10 +491,10 @@ def verify_bundle(bundle, plane: DurablePlane | None = None) -> dict:
             decision = rederived["decision"]
             label = VERDICT_LABELS[decision.verdict]
             # 结论句必须由代码渲染且位于文首 (诚实包恒以此开头)
-            if not bundle["text"].startswith(f"尽调结论:{label}"):
+            if not bundle["text"].startswith(f"Diligence verdict: {label}"):
                 raise _CheckFailed(
                     f"text does not start with the code-rendered header "
-                    f"'尽调结论:{label}'")
+                    f"'Diligence verdict: {label}'")
             # 生产门禁验证方复检 (Rekor 纪律: 验证方不信任生产方已查):
             # 由锚点反构模板, 重跑 narrative_reward 须满分 —— 矛盾措辞、
             # 中文数字、引用相关性与生产时同一标准
@@ -576,7 +576,7 @@ def render_diligence_html(bundle: dict) -> str:
     card = (
         f"<section class=\"decision-card\">"
         f"<h2 class=\"{_VERDICT_CLASS.get(decision['verdict'], '')}\">"
-        f"尽调结论: {esc(decision['verdict_label'])}</h2>"
+        f"Diligence verdict: {esc(decision['verdict_label'])}</h2>"
         f"<p>综合风险分 {esc(decision['composite'])} · "
         f"证据覆盖率 {esc(round(decision['coverage'] * 100, 1))}% · "
         f"命中规则 {esc(decision['rule_fired'])}</p>"

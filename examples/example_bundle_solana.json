@@ -1,0 +1,303 @@
+{
+ "bundle_version": "longtail-bundle-1",
+ "abstained": false,
+ "snapshot_id": "00ac9aadcc33ab8609afe36259b81cd3182173ffff382fd13a90da4dec6e6971",
+ "key": "coingecko:/coins/solana",
+ "text": "Diligence verdict: Watch (composite risk score 30.0, evidence coverage +100.00%).This token trades at $54.26 with a $32,173,900,390.00 market capitalization and $34,653,826,446.00 fully diluted valuation, placing it in the large-cap band. The liquidity profile shows ample liquidity against 0.3221, and dilution shows low dilution pressure with 0.9284 and 0.9284. Volatility remains high volatility, with -81.50% from the prior peak and a deep drawdown profile. Scored-dimension evidence includes 30.0 and +100.00%, supporting a Watch verdict rather than a clean pass.",
+ "anchors": [
+  {
+   "fact_id": "risk_composite",
+   "exact": "30.0",
+   "start": 47,
+   "end": 51,
+   "prefix": "ct: Watch (composite risk score ",
+   "suffix": ", evidence coverage +100.00%).Th",
+   "spec": ""
+  },
+  {
+   "fact_id": "coverage_pct",
+   "exact": "+100.00%",
+   "start": 71,
+   "end": 79,
+   "prefix": "k score 30.0, evidence coverage ",
+   "suffix": ").This token trades at $54.26 wi",
+   "spec": ""
+  },
+  {
+   "fact_id": "price_usd",
+   "exact": "$54.26",
+   "start": 102,
+   "end": 108,
+   "prefix": " +100.00%).This token trades at ",
+   "suffix": " with a $32,173,900,390.00 marke",
+   "spec": ""
+  },
+  {
+   "fact_id": "market_cap_usd",
+   "exact": "$32,173,900,390.00",
+   "start": 116,
+   "end": 134,
+   "prefix": "s token trades at $54.26 with a ",
+   "suffix": " market capitalization and $34,6",
+   "spec": ""
+  },
+  {
+   "fact_id": "fdv_usd",
+   "exact": "$34,653,826,446.00",
+   "start": 161,
+   "end": 179,
+   "prefix": "90.00 market capitalization and ",
+   "suffix": " fully diluted valuation, placin",
+   "spec": ""
+  },
+  {
+   "fact_id": "volume_to_mcap",
+   "exact": "0.3221",
+   "start": 291,
+   "end": 297,
+   "prefix": "e shows ample liquidity against ",
+   "suffix": ", and dilution shows low dilutio",
+   "spec": ""
+  },
+  {
+   "fact_id": "mcap_to_fdv",
+   "exact": "0.9284",
+   "start": 345,
+   "end": 351,
+   "prefix": "hows low dilution pressure with ",
+   "suffix": " and 0.9284. Volatility remains ",
+   "spec": ""
+  },
+  {
+   "fact_id": "supply_ratio",
+   "exact": "0.9284",
+   "start": 356,
+   "end": 362,
+   "prefix": "lution pressure with 0.9284 and ",
+   "suffix": ". Volatility remains high volati",
+   "spec": ""
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "exact": "-81.50%",
+   "start": 405,
+   "end": 412,
+   "prefix": "y remains high volatility, with ",
+   "suffix": " from the prior peak and a deep ",
+   "spec": ""
+  },
+  {
+   "fact_id": "risk_composite",
+   "exact": "30.0",
+   "start": 497,
+   "end": 501,
+   "prefix": "red-dimension evidence includes ",
+   "suffix": " and +100.00%, supporting a Watc",
+   "spec": ""
+  },
+  {
+   "fact_id": "coverage_pct",
+   "exact": "+100.00%",
+   "start": 506,
+   "end": 514,
+   "prefix": "sion evidence includes 30.0 and ",
+   "suffix": ", supporting a Watch verdict rat",
+   "spec": ""
+  }
+ ],
+ "provenance": [
+  {
+   "fact_id": "price_usd",
+   "value": 54.26,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.current_price.usd"
+  },
+  {
+   "fact_id": "market_cap_usd",
+   "value": 32173900390.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.market_cap.usd"
+  },
+  {
+   "fact_id": "fdv_usd",
+   "value": 34653826446.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.fully_diluted_valuation.usd"
+  },
+  {
+   "fact_id": "volume_24h_usd",
+   "value": 10364118878.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.total_volume.usd"
+  },
+  {
+   "fact_id": "change_24h_pct",
+   "value": -18.46542,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.price_change_percentage_24h"
+  },
+  {
+   "fact_id": "change_7d_pct",
+   "value": -23.41298,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.price_change_percentage_7d"
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "value": -81.50229,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.ath_change_percentage.usd"
+  },
+  {
+   "fact_id": "circulating_supply",
+   "value": 593002321.4505227,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.circulating_supply"
+  },
+  {
+   "fact_id": "total_supply",
+   "value": 638710236.5588032,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.total_supply"
+  },
+  {
+   "fact_id": "market_cap_rank",
+   "value": 7.0,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.market_cap_rank"
+  },
+  {
+   "fact_id": "mcap_to_fdv",
+   "value": 0.9284371652329825,
+   "unit": "ratio",
+   "origin": "market_cap_usd / fdv_usd  <- market_cap_usd, fdv_usd"
+  },
+  {
+   "fact_id": "volume_to_mcap",
+   "value": 0.32212814586885713,
+   "unit": "ratio",
+   "origin": "volume_24h_usd / market_cap_usd  <- volume_24h_usd, market_cap_usd"
+  },
+  {
+   "fact_id": "supply_ratio",
+   "value": 0.9284371652558093,
+   "unit": "ratio",
+   "origin": "circulating_supply / total_supply  <- circulating_supply, total_supply"
+  },
+  {
+   "fact_id": "coverage_pct",
+   "value": 100.0,
+   "unit": "pct",
+   "origin": "rubric:longtail-rubric-1.2.0"
+  },
+  {
+   "fact_id": "risk_composite",
+   "value": 30.0,
+   "unit": "score",
+   "origin": "rubric:longtail-rubric-1.2.0"
+  }
+ ],
+ "decision": {
+  "decision_id": "1722b7578b1753708686c4c6cc5eefed",
+  "rubric_version": "longtail-rubric-1.2.0",
+  "snapshot_id": "00ac9aadcc33ab8609afe36259b81cd3182173ffff382fd13a90da4dec6e6971",
+  "key": "coingecko:/coins/solana",
+  "intermediate_results": [
+   {
+    "dimension": "liquidity",
+    "state": "scored",
+    "band": "ample liquidity",
+    "points": 10.0,
+    "evidence": [
+     "volume_to_mcap"
+    ],
+    "reason": "volume-to-market-cap 0.3221"
+   },
+   {
+    "dimension": "dilution",
+    "state": "scored",
+    "band": "low dilution pressure",
+    "points": 10.0,
+    "evidence": [
+     "mcap_to_fdv"
+    ],
+    "reason": "market cap / FDV 0.9284"
+   },
+   {
+    "dimension": "volatility",
+    "state": "scored",
+    "band": "high volatility",
+    "points": 65.0,
+    "evidence": [
+     "change_24h_pct"
+    ],
+    "reason": "|24h| 18.47%"
+   },
+   {
+    "dimension": "size",
+    "state": "scored",
+    "band": "large-cap",
+    "points": 10.0,
+    "evidence": [
+     "market_cap_usd"
+    ],
+    "reason": "market cap $32,173,900,390"
+   },
+   {
+    "dimension": "drawdown",
+    "state": "scored",
+    "band": "deep drawdown",
+    "points": 75.0,
+    "evidence": [
+     "ath_change_pct"
+    ],
+    "reason": "-81.50% from ATH"
+   }
+  ],
+  "missing_facts": [],
+  "coverage": 1.0,
+  "composite": 30.0,
+  "verdict": "WATCH",
+  "verdict_label": "Watch",
+  "rule_fired": "R6 composite>=25",
+  "extreme_scored": false,
+  "timestamp_wall": 1796740186.9241276,
+  "replay_excludes": [
+   "timestamp_wall"
+  ]
+ },
+ "fetched_wall": 1796478291.0,
+ "upstream_time": 1796478172.0,
+ "snapshot_material": {
+  "key": "coingecko:/coins/solana",
+  "data_class": "price",
+  "payload": {
+   "id": "solana",
+   "symbol": "sol",
+   "market_data": {
+    "current_price": {
+     "usd": 54.26
+    },
+    "market_cap": {
+     "usd": 32173900390
+    },
+    "fully_diluted_valuation": {
+     "usd": 34653826446
+    },
+    "total_volume": {
+     "usd": 10364118878
+    },
+    "ath_change_percentage": {
+     "usd": -81.50229
+    },
+    "price_change_percentage_24h": -18.46542,
+    "price_change_percentage_7d": -23.41298,
+    "circulating_supply": 593002321.4505227,
+    "total_supply": 638710236.5588032,
+    "market_cap_rank": 7,
+    "last_updated": "2026-12-05T13:42:52.000Z"
+   }
+  }
+ },
+ "bundle_digest": "07793b73a2e99ef0c00b350fbef662e231dadbaa728fb0d43855b6ae479d105d"
+}

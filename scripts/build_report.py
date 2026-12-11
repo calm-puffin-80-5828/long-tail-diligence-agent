@@ -79,7 +79,7 @@ def source_sections(bundle: dict, payload: dict) -> str:
             raw = resolve_payload_value(payload, origin)
             rows.append(f"<tr><th>origin</th><td>{html.escape(origin)}"
                         f"</td></tr>")
-            rows.append(f"<tr><th>raw payload value</th><td>{raw}</td></tr>")
+            rows.append(f"<tr><th>payload value (retained field)</th><td>{raw}</td></tr>")
         else:
             rows.append(f"<tr><th>origin</th><td>{html.escape(origin)}"
                         f"</td></tr>")
@@ -111,8 +111,15 @@ table{{border-collapse:collapse}}th,td{{border:1px solid #ddd;padding:.3em .6em;
 </style></head><body>
 <h1>Long Tail diligence report — BONK</h1>
 <p>Every highlighted number is a link. Click it to jump to the exact
-CoinGecko field it came from. This page was rendered only after the
-bundle below passed offline verification.</p>
+CoinGecko field it came from — or, for derived figures, to the
+formula over those fields. This page was rendered only after the
+bundle below passed offline verification. Tamper-evident, not
+tamper-proof: sealing proves the bundle was not changed after
+sealing, not that it was true when sealed. The LLM writes prose
+only; scores, arithmetic and publish gates are computed in code.</p>
+<p style="font-size:11pt">Data powered by
+<a href="https://www.coingecko.com">CoinGecko</a>
+(Powered by CoinGecko · Data by Coingecko API).</p>
 <section class="card">
 <h2>Verdict: {html.escape(d['verdict'])} ({html.escape(d['verdict_label'])})</h2>
 <p>Composite risk score <a class="fact" href="#src-risk_composite">{d['composite']}</a>
@@ -141,6 +148,17 @@ bundle below passed offline verification.</p>
 <p>Reproduce: <code>python3 scripts/build_report.py</code> ·
 Tamper test: <code>python3 scripts/tamper_repro.py</code> ·
 Look up one fact: <code>python3 scripts/show_source.py price_usd</code></p>
+<footer style="font-size:11pt;border-top:1px solid #ccc;margin-top:2em;padding-top:1em">
+<p>Data powered by <a href="https://www.coingecko.com">CoinGecko</a>
+· Powered by CoinGecko · Data by Coingecko API. Market data above
+are point-in-time snapshots (see Receipt timestamps), not live
+data, truncated to the fields the rubric consumes; the full
+captured responses are anchored by hash in the README. Scores,
+bands and verdicts are computed by this project's rubric — they
+are not CoinGecko fields. On-chain data powered by CoinGecko
+will apply to the planned DEX source; no on-chain data ships in
+this bundle.</p>
+</footer>
 </body></html>
 """
 

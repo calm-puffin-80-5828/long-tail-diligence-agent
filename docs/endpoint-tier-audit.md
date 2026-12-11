@@ -45,15 +45,17 @@ Analyst-only endpoint strings searched across `src/`, `scripts/`,
 `tests/`, `examples/` (`*.py`, `*.json`, `*.md`):
 `market_chart`, `/categories`, `/news`, `ohlc`, `x-cg-pro`,
 `pro-api`, `analyst` — **0 matches** (grep exit 1, 2026-12-05).
-The bundled payload JSONs contain the full 47-key `market_data`
-object exactly as returned; the code reads only the 11 fields
-above and ignores the rest.
+The bundled payload JSONs are truncated excerpts of the returned
+responses: they retain only the fields listed above (USD values
+only) plus `last_updated`, which are exactly the fields the code
+reads. The full captured responses are anchored by hash in the
+README Endpoint tier section.
 
 ## Judge reproduction paths
 
 1. **Offline (no key, no network):** `examples/payload_bonk.json`
-   and `examples/payload_solana.json` are the real responses
-   captured 2026-12-05 (BONK `last_updated`
+   and `examples/payload_solana.json` are truncated excerpts of
+   the real responses captured 2026-12-05 (BONK `last_updated`
    2026-12-05T13:43:51Z, SOLANA 2026-12-05T13:42:52Z). All
    scripts and tests run on these.
 2. **Live with a free Demo key:** fetch

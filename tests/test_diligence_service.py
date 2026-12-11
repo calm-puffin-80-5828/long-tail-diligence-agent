@@ -72,8 +72,8 @@ def payload(wall=WALL0, price=0.00001234, mcap=5e7, fdv=None, vol=2e6,
     return {"id": "tailcoin", "symbol": "tail", "market_data": md}
 
 
-CLEAN = ("现价 {{price_usd}}, 市值 {{market_cap_usd}}, "
-         "二十四小时成交额 {{volume_24h_usd}}。")
+CLEAN = ("Price {{price_usd}}, market cap {{market_cap_usd}}, "
+         "daily volume {{volume_24h_usd}}.")
 
 
 def clean_llm(feedback, context):
@@ -81,7 +81,7 @@ def clean_llm(feedback, context):
 
 
 def bad_llm(feedback, context):
-    return "现价 12.34 美元, 涨幅惊人。"  # 裸数字, 永远过不了门禁
+    return "Price 12.34 dollars, an astonishing surge."  # 裸数字, 永远过不了门禁
 
 
 class ServiceCase(unittest.TestCase):
@@ -155,7 +155,7 @@ class TamperTest(ServiceCase):
         b = self.good_bundle()
         tampered = copy.deepcopy(b)
         tampered["decision"]["verdict"] = "RELATIVELY_HEALTHY"
-        tampered["decision"]["verdict_label"] = "相对健康"
+        tampered["decision"]["verdict_label"] = "Relatively healthy"
         tampered["bundle_digest"] = bundle_digest(tampered)
         failed, verdict = self.checks_failed(tampered)
         self.assertNotIn("digest", failed)
@@ -243,8 +243,8 @@ class TamperTest(ServiceCase):
     def test_contradictory_prose_caught_by_reward_recheck(self):
         # 数字全对、锚点全对, 但散文与结论矛盾 (二评指出的绕过面)
         forged = self._forge_bundle(
-            "现价 {{price_usd}}, 市值 {{market_cap_usd}}, "
-            "成交额 {{volume_24h_usd}}。这只代币低风险, 可以放心。")
+             "Price {{price_usd}}, market cap {{market_cap_usd}}, "
+            "volume {{volume_24h_usd}}. This token is low risk and reassuring.")
         failed, verdict = self.checks_failed(forged)
         self.assertIn("narrative_anchors", failed)
         details = " ".join(f["detail"] for f in verdict["failures"])
@@ -253,8 +253,8 @@ class TamperTest(ServiceCase):
     def test_spec_forgery_caught(self):
         # spec 把亚分价渲染成 0.00: 锚点自洽但验证方必须拒绝
         forged = self._forge_bundle(
-            "现价 {{price_usd:.2f}}, 市值 {{market_cap_usd}}, "
-            "成交额 {{volume_24h_usd}}。")
+             "Price {{price_usd:.2f}}, market cap {{market_cap_usd}}, "
+            "volume {{volume_24h_usd}}.")
         failed, verdict = self.checks_failed(forged)
         self.assertIn("narrative_anchors", failed)
         details = " ".join(f["detail"] for f in verdict["failures"])
@@ -297,10 +297,10 @@ class TamperTest(ServiceCase):
 
     def test_header_prefix_required(self):
         forged = self._forge_bundle(
-            "现价 {{price_usd}}, 市值 {{market_cap_usd}}, "
-            "成交额 {{volume_24h_usd}}。")
+             "Price {{price_usd}}, market cap {{market_cap_usd}}, "
+            "volume {{volume_24h_usd}}.")
         # 在文首塞广告并平移锚点、重算指纹与摘要
-        prefix = "广告: "
+        prefix = "Ad: "
         forged["text"] = prefix + forged["text"]
         for a in forged["anchors"]:
             a["start"] += len(prefix)
@@ -521,7 +521,7 @@ class HttpTest(ServiceCase):
         status, body = self.call("POST", "/render", {"bundle": bundle})
         self.assertEqual(status, 200, body)
         self.assertIn("<mark", body)
-        self.assertIn("尽调结论", body)
+        self.assertIn("Diligence verdict", body)
         self.assertIn("$0.00001234", body)
 
     def test_verify_tampered_returns_named_failures(self):

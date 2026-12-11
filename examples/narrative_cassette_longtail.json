@@ -1,0 +1,69 @@
+{
+ "cassette_version": "narrative-cassette-1",
+ "entries": {
+  "a63061b7908fe7804b498e354a70dd75fa47bca04f6f431aeafb859ab8eb957b": {
+   "context": {
+    "dimensions": [
+     {
+      "band": "",
+      "evidence": [],
+      "name": "liquidity",
+      "state": "undefined"
+     },
+     {
+      "band": "",
+      "evidence": [],
+      "name": "dilution",
+      "state": "undefined"
+     },
+     {
+      "band": "moderate volatility",
+      "evidence": [
+       "change_7d_pct"
+      ],
+      "name": "volatility",
+      "state": "scored"
+     },
+     {
+      "band": "",
+      "evidence": [],
+      "name": "size",
+      "state": "undefined"
+     },
+     {
+      "band": "extreme drawdown",
+      "evidence": [
+       "ath_change_pct"
+      ],
+      "name": "drawdown",
+      "state": "scored"
+     }
+    ],
+    "fact_ids": [
+     "price_usd",
+     "market_cap_usd",
+     "fdv_usd",
+     "volume_24h_usd",
+     "change_7d_pct",
+     "ath_change_pct",
+     "circulating_supply",
+     "total_supply",
+     "supply_ratio",
+     "coverage_pct",
+     "risk_composite"
+    ],
+    "missing_facts": [
+     "change_24h_pct",
+     "market_cap_rank"
+    ],
+    "verdict_label": "Insufficient data"
+   },
+   "feedback": "",
+   "response": "At a current price of {{price_usd}}, the token's recent change is {{change_7d_pct}} and its drawdown from all-time high is {{ath_change_pct}}. Liquidity is assessed as insufficient data, dilution is assessed as insufficient data, and size is assessed as insufficient data. Volatility is moderate volatility, while drawdown is extreme drawdown. Based on the available evidence, the verdict is Insufficient data.",
+   "response_sha256": "8441f22e55d20d6c903e8a7aee99fa6a6ef0b3530a2ab2b2162ff36dc36b88f9"
+  }
+ },
+ "model_label": "shim:deepseek-v4.1-flash",
+ "prompt_version": "narrative-prompt-2",
+ "recorded_at": "2026-12-08T22:40+08:00"
+}

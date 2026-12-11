@@ -30,11 +30,21 @@ def _(mo):
         """
         # Long Tail — attack the bundle yourself
 
-        Every number in this diligence report traces to a raw CoinGecko
-        payload field. This page runs the **same verifier** that ships
-        in `src/diligence_service.py` (extracted mechanically by
-        `demo/build_interactive.py`, agreement-tested against the core)
-        entirely in your browser — no server, no API key.
+        Every figure in this report is either a CoinGecko field shown
+        with its exact field path, or a value derived in code from
+        such fields with its formula shown. Tamper-evident, not
+        tamper-proof: sealing proves the bundle was not changed
+        after sealing, not that it was true when sealed. The LLM
+        writes prose only; scores, arithmetic and publish gates are
+        computed in code. This page runs the **same verifier** that
+        ships in `src/diligence_service.py` (extracted mechanically
+        by `demo/build_interactive.py`, agreement-tested against the
+        core) entirely in your browser — no server, no API key.
+
+        Data powered by [CoinGecko](https://www.coingecko.com)
+        (Powered by CoinGecko · Data by Coingecko API). The shipped
+        payload material is a point-in-time snapshot truncated to
+        the fields the rubric consumes.
 
         Pick a tamper below. The clean bundle verifies; every tamper
         is refused with the failing check named. Toggle **rehash** to
@@ -119,13 +129,13 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
             return rows
 
 
-    RUBRIC_VERSION = 'longtail-rubric-1.1.0'
+    RUBRIC_VERSION = 'longtail-rubric-1.2.0'
 
 
     SKEW_TOLERANCE_S = 120.0
 
 
-    VERDICT_LABELS = {'INSUFFICIENT_DATA': '数据不足, 无法尽调', 'HIGH_RISK': '高风险', 'CAUTION': '谨慎', 'WATCH': '观察', 'RELATIVELY_HEALTHY': '相对健康'}
+    VERDICT_LABELS = {'INSUFFICIENT_DATA': 'Insufficient data', 'HIGH_RISK': 'High risk', 'CAUTION': 'Caution', 'WATCH': 'Watch', 'RELATIVELY_HEALTHY': 'Relatively healthy'}
 
 
     class _CheckFailed(Exception):
@@ -266,49 +276,52 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
 
 
     def _dim_dilution(store: FactStore) -> DimensionResult:
+        circ, total = (_fact(store, 'circulating_supply'), _fact(store, 'total_supply'))
+        if circ == 0 and total == 0:
+            return DimensionResult('dilution', 3.0, 'undefined', reason='circulating/total supply both zero; data anomaly, dilution cannot be judged')
         ratio = _fact(store, 'mcap_to_fdv')
         if ratio is None:
-            return DimensionResult('dilution', 3.0, 'undefined', reason='缺 fdv_usd 或 market_cap_usd, 稀释/解锁压力不可判定 (长尾代币常见, 不当低稀释处理)')
-        band, pts = _band(ratio, [(0.5, '稀释压力高', 85.0), (0.8, '稀释压力中等', 45.0), (float('inf'), '稀释压力低', 10.0)])
-        return DimensionResult('dilution', 3.0, 'scored', band, pts, ['mcap_to_fdv'], f'市值/FDV {ratio:.4f}', severe=pts >= 85.0)
+            return DimensionResult('dilution', 3.0, 'undefined', reason='missing fdv_usd or market_cap_usd; dilution/unlock pressure cannot be judged (common for long-tail tokens; never treated as low dilution)')
+        band, pts = _band(ratio, [(0.5, 'high dilution pressure', 85.0), (0.8, 'moderate dilution pressure', 45.0), (float('inf'), 'low dilution pressure', 10.0)])
+        return DimensionResult('dilution', 3.0, 'scored', band, pts, ['mcap_to_fdv'], f'market cap / FDV {ratio:.4f}', severe=pts >= 85.0)
 
 
     def _dim_drawdown(store: FactStore) -> DimensionResult:
         ath = _fact(store, 'ath_change_pct')
         if ath is None:
-            return DimensionResult('drawdown', 2.0, 'undefined', reason='缺 ath_change_pct, 距高点回撤不可判定')
-        band, pts = _band(-ath, [(50.0, '回撤浅', 20.0), (80.0, '回撤中等', 50.0), (95.0, '回撤深', 75.0), (float('inf'), '回撤极深', 90.0)])
-        return DimensionResult('drawdown', 2.0, 'scored', band, pts, ['ath_change_pct'], f'距 ATH {ath:.2f}%', severe=pts >= 90.0)
+            return DimensionResult('drawdown', 2.0, 'undefined', reason='missing ath_change_pct; drawdown from ATH cannot be judged')
+        band, pts = _band(-ath, [(50.0, 'shallow drawdown', 20.0), (80.0, 'moderate drawdown', 50.0), (95.0, 'deep drawdown', 75.0), (float('inf'), 'extreme drawdown', 90.0)])
+        return DimensionResult('drawdown', 2.0, 'scored', band, pts, ['ath_change_pct'], f'{ath:.2f}% from ATH', severe=pts >= 90.0)
 
 
     def _dim_liquidity(store: FactStore) -> DimensionResult:
         ratio = _fact(store, 'volume_to_mcap')
         if ratio is None:
-            return DimensionResult('liquidity', 3.0, 'undefined', reason='缺 volume_24h_usd 或 market_cap_usd (或市值为 0), 流动性不可判定')
-        band, pts = _band(ratio, [(0.03, '流动性薄弱', 85.0), (0.1, '流动性一般', 45.0), (1.0, '流动性充足', 10.0), (float('inf'), '量市比异常', 85.0)])
-        return DimensionResult('liquidity', 3.0, 'scored', band, pts, ['volume_to_mcap'], f'量市比 {ratio:.4f}', severe=pts >= 85.0)
+            return DimensionResult('liquidity', 3.0, 'undefined', reason='missing volume_24h_usd or market_cap_usd (or zero market cap); liquidity cannot be judged')
+        band, pts = _band(ratio, [(0.03, 'thin liquidity', 85.0), (0.1, 'moderate liquidity', 45.0), (1.0, 'ample liquidity', 10.0), (float('inf'), 'abnormal volume ratio', 85.0)])
+        return DimensionResult('liquidity', 3.0, 'scored', band, pts, ['volume_to_mcap'], f'volume-to-market-cap {ratio:.4f}', severe=pts >= 85.0)
 
 
     def _dim_size(store: FactStore) -> DimensionResult:
         mcap = _fact(store, 'market_cap_usd')
-        if mcap is None:
-            return DimensionResult('size', 2.0, 'undefined', reason='缺 market_cap_usd, 规模不可判定')
-        band, pts = _band(mcap, [(10000000.0, '微盘', 80.0), (100000000.0, '小盘', 55.0), (1000000000.0, '中盘', 30.0), (float('inf'), '大盘', 10.0)])
-        return DimensionResult('size', 2.0, 'scored', band, pts, ['market_cap_usd'], f'市值 ${mcap:,.0f}', severe=pts >= 80.0)
+        if mcap is None or mcap <= 0:
+            return DimensionResult('size', 2.0, 'undefined', reason='missing market_cap_usd or zero market cap; size cannot be judged')
+        band, pts = _band(mcap, [(10000000.0, 'micro-cap', 80.0), (100000000.0, 'small-cap', 55.0), (1000000000.0, 'mid-cap', 30.0), (float('inf'), 'large-cap', 10.0)])
+        return DimensionResult('size', 2.0, 'scored', band, pts, ['market_cap_usd'], f'market cap ${mcap:,.0f}', severe=pts >= 80.0)
 
 
     def _dim_volatility(store: FactStore) -> DimensionResult:
         cands = []
         c24 = _fact(store, 'change_24h_pct')
         if c24 is not None:
-            band, pts = _band(abs(c24), [(5.0, '波动低', 15.0), (15.0, '波动中等', 40.0), (30.0, '波动高', 65.0), (float('inf'), '波动极高', 90.0)])
+            band, pts = _band(abs(c24), [(5.0, 'low volatility', 15.0), (15.0, 'moderate volatility', 40.0), (30.0, 'high volatility', 65.0), (float('inf'), 'extreme volatility', 90.0)])
             cands.append((pts, band, ['change_24h_pct'], f'|24h| {abs(c24):.2f}%'))
         c7 = _fact(store, 'change_7d_pct')
         if c7 is not None:
-            band, pts = _band(abs(c7), [(10.0, '波动低', 15.0), (30.0, '波动中等', 40.0), (60.0, '波动高', 65.0), (float('inf'), '波动极高', 90.0)])
+            band, pts = _band(abs(c7), [(10.0, 'low volatility', 15.0), (30.0, 'moderate volatility', 40.0), (60.0, 'high volatility', 65.0), (float('inf'), 'extreme volatility', 90.0)])
             cands.append((pts, band, ['change_7d_pct'], f'|7d| {abs(c7):.2f}%'))
         if not cands:
-            return DimensionResult('volatility', 2.0, 'undefined', reason='缺 change_24h_pct 与 change_7d_pct, 波动不可判定')
+            return DimensionResult('volatility', 2.0, 'undefined', reason='missing change_24h_pct and change_7d_pct; volatility cannot be judged')
         pts, band, ev, note = max(cands, key=lambda c: c[0])
         return DimensionResult('volatility', 2.0, 'scored', band, pts, ev, note, severe=pts >= 90.0)
 
@@ -342,10 +355,10 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
             verdict, rule = ('WATCH', 'R7 coverage<1.0 caps healthy verdict')
         else:
             verdict, rule = ('RELATIVELY_HEALTHY', 'R8 composite<25 & coverage==1.0')
-        if verdict == 'HIGH_RISK' and coverage < 0.75:
+        if verdict == 'HIGH_RISK' and coverage < 0.75 and (not severe):
             verdict = 'CAUTION'
             rule += ' -> coverage<0.75 downgrades HIGH_RISK to CAUTION'
-        extreme = verdict == 'INSUFFICIENT_DATA' and composite is not None and (composite >= 65.0)
+        extreme = coverage < 0.75 and composite is not None and (composite >= 65.0 or bool(severe))
         decision_id = uuid.uuid5(uuid.NAMESPACE_URL, f'longtail|{snapshot_id}|{key}|{RUBRIC_VERSION}|{verdict}|{rule}|{composite}').hex
         return Decision(decision_id, RUBRIC_VERSION, snapshot_id, key, dims, list(missing_facts), coverage, composite, verdict, rule, clock(), extreme)
 
@@ -404,7 +417,10 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
             return None
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise DataError(f'field for {fact_id!r} is not numeric: {value!r}')
-        v = float(value)
+        try:
+            v = float(value)
+        except OverflowError:
+            raise DataError(f'field for {fact_id!r} overflows float: {value!r}')
         if not math.isfinite(v):
             raise DataError(f'field for {fact_id!r} is not finite: {value!r}')
         return v
@@ -412,7 +428,7 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
 
     def ingest_extended(payload: dict, store: FactStore) -> list:
         """宽容摄入: price 缺失/非法 -> DataError 上抛; 其余字段缺失记入
-        missing 清单 (undefined 证据), 不整份作废。返回 missing fact_id 列表。"""
+            missing 清单 (undefined 证据), 不整份作废。返回 missing fact_id 列表。"""
         if not isinstance(payload, dict):
             raise DataError(f'payload is not an object: {payload!r}')
         md = payload.get('market_data') or {}
@@ -427,7 +443,7 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
                 raise DataError(f'field {key!r} is not an object: {v!r}')
             return v
         src = 'coingecko:/coins/{id}.market_data'
-        fields = [('price_usd', _nested('current_price').get('usd'), 'usd', f'{src}.current_price.usd', True), ('market_cap_usd', _nested('market_cap').get('usd'), 'usd', f'{src}.market_cap.usd', False), ('fdv_usd', _nested('fully_diluted_valuation').get('usd'), 'usd', f'{src}.fully_diluted_valuation.usd', False), ('volume_24h_usd', _nested('total_volume').get('usd'), 'usd', f'{src}.total_volume.usd', False), ('change_24h_pct', md.get('price_change_percentage_24h'), 'pct', f'{src}.price_change_percentage_24h', False), ('change_7d_pct', md.get('price_change_percentage_7d'), 'pct', f'{src}.price_change_percentage_7d', False), ('ath_change_pct', _nested('ath_change_percentage').get('usd'), 'pct', f'{src}.ath_change_percentage.usd', False), ('circulating_supply', md.get('circulating_supply'), 'count', f'{src}.circulating_supply', False), ('total_supply', md.get('total_supply'), 'count', f'{src}.total_supply', False), ('market_cap_rank', md.get('market_cap_rank', payload.get('market_cap_rank')), 'count', f'{src}.market_cap_rank', False)]
+        fields = [('price_usd', _nested('current_price').get('usd'), 'usd', f'{src}.current_price.usd', True), ('market_cap_usd', _nested('market_cap').get('usd'), 'usd', f'{src}.market_cap.usd', False), ('fdv_usd', _nested('fully_diluted_valuation').get('usd'), 'usd', f'{src}.fully_diluted_valuation.usd', False), ('volume_24h_usd', _nested('total_volume').get('usd'), 'usd', f'{src}.total_volume.usd', False), ('change_24h_pct', md.get('price_change_percentage_24h'), 'pct', f'{src}.price_change_percentage_24h', False), ('change_7d_pct', md.get('price_change_percentage_7d'), 'pct', f'{src}.price_change_percentage_7d', False), ('ath_change_pct', _nested('ath_change_percentage').get('usd'), 'pct', f'{src}.ath_change_percentage.usd', False), ('circulating_supply', md.get('circulating_supply'), 'count', f'{src}.circulating_supply', False), ('total_supply', md.get('total_supply'), 'count', f'{src}.total_supply', False), ('market_cap_rank', md.get('market_cap_rank') if md.get('market_cap_rank') is not None else payload.get('market_cap_rank'), 'count', f'{src}.market_cap_rank', False)]
         missing = []
         for fact_id, raw, unit, source, required in fields:
             value = _num(raw, fact_id)
@@ -457,18 +473,20 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
                 store.derive('mcap_to_fdv', 'ratio', 'market_cap_usd / fdv_usd', ('market_cap_usd', 'fdv_usd'), lambda mc, fdv: mc / fdv)
         if {'volume_24h_usd', 'market_cap_usd'} <= have and store.get('market_cap_usd').value > 0:
             store.derive('volume_to_mcap', 'ratio', 'volume_24h_usd / market_cap_usd', ('volume_24h_usd', 'market_cap_usd'), lambda v, mc: v / mc)
+        if {'circulating_supply', 'total_supply'} <= have and store.get('circulating_supply').value > store.get('total_supply').value:
+            raise DataError('circulating_supply exceeds total_supply')
         if {'circulating_supply', 'total_supply'} <= have and store.get('total_supply').value > 0:
             store.derive('supply_ratio', 'ratio', 'circulating_supply / total_supply', ('circulating_supply', 'total_supply'), lambda c, t: c / t)
         return missing
 
 
-    DIM_BAND_VOCAB = {'liquidity': ['流动性薄弱', '流动性一般', '流动性充足', '量市比异常'], 'dilution': ['稀释压力高', '稀释压力中等', '稀释压力低'], 'volatility': ['波动低', '波动中等', '波动高', '波动极高'], 'size': ['微盘', '小盘', '中盘', '大盘'], 'drawdown': ['回撤浅', '回撤中等', '回撤深', '回撤极深']}
+    DIM_BAND_VOCAB = {'liquidity': ['thin liquidity', 'moderate liquidity', 'ample liquidity', 'abnormal volume ratio'], 'dilution': ['high dilution pressure', 'moderate dilution pressure', 'low dilution pressure'], 'volatility': ['low volatility', 'moderate volatility', 'high volatility', 'extreme volatility'], 'size': ['micro-cap', 'small-cap', 'mid-cap', 'large-cap'], 'drawdown': ['shallow drawdown', 'moderate drawdown', 'deep drawdown', 'extreme drawdown']}
 
 
-    VERDICT_FORBIDDEN = {'HIGH_RISK': ['低风险', '相对健康', '放心', '安全'], 'CAUTION': ['低风险', '相对健康', '放心'], 'WATCH': ['低风险', '相对健康', '高风险', '危险'], 'RELATIVELY_HEALTHY': ['高风险', '危险', '远离', '谨慎'], 'INSUFFICIENT_DATA': ['低风险', '高风险', '相对健康', '危险', '安全', '放心']}
+    VERDICT_FORBIDDEN = {'HIGH_RISK': ['low risk', 'relatively healthy', 'reassuring', 'safe'], 'CAUTION': ['low risk', 'relatively healthy', 'reassuring'], 'WATCH': ['low risk', 'relatively healthy', 'high risk', 'dangerous'], 'RELATIVELY_HEALTHY': ['high risk', 'dangerous', 'avoid', 'caution'], 'INSUFFICIENT_DATA': ['low risk', 'high risk', 'relatively healthy', 'dangerous', 'safe', 'reassuring']}
 
 
-    _CN_NUMERAL_RE = re.compile('[一二两三四五六七八九十百千万亿]{2,}|[一二两三四五六七八九十百千万亿](?:倍|成|番)|翻了|腰斩|过亿|上亿')
+    _CN_NUMERAL_RE = re.compile('[一二两三四五六七八九十百千万亿萬億兆壹贰叁肆伍陆柒捌玖拾佰仟]{2,}|[一二两三四五六七八九十百千万亿萬億兆壹贰叁肆伍陆柒捌玖拾佰仟](?:倍|成|番|折)|翻了|翻倍|腰斩|过亿|上亿|过半')
 
 
     _PLACEHOLDER_RE = re.compile('\\{\\{\\s*([a-zA-Z0-9_]+)(?::([^}]+))?\\}\\}')
@@ -477,11 +495,29 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
     _NEGATIONS = '不未无非没'
 
 
-    def _asserted(prose: str, word: str) -> bool:
-        """word 是否以断言形式出现: 前 4 字内带否定字 (并不薄弱) 不算断言。"""
-        for m in re.finditer(re.escape(word), prose):
-            prefix = prose[max(0, m.start() - 4):m.start()]
-            if any((c in prefix for c in _NEGATIONS)):
+    _NEGATION_FALSE_FRIENDS = ('not only', 'no doubt', 'notably', 'nonetheless', 'notwithstanding', 'no wonder')
+
+
+    _NEGATION_WORDS = ('not ', 'no ', 'never ', "n't ", 'without ')
+
+
+    def _asserted(prose: str, word: str, allow_negation: bool=True) -> bool:
+        """True if word appears asserted. A genuine negation just before it
+        ("not low risk", 并非薄弱) suppresses; false friends ("not only",
+        "no doubt", 非常/未来) do not; double negation counts as asserted.
+        allow_negation=False (undefined dimensions) grants no exemption."""
+        low = prose.lower()
+        for m in re.finditer(re.escape(word.lower()), low):
+            if not allow_negation:
+                return True
+            wide = low[max(0, m.start() - 24):m.start()]
+            for ff in _NEGATION_FALSE_FRIENDS:
+                wide = wide.replace(ff, '')
+            for ff in ('非常', '无疑', '未来', '不仅', '不但', '毫无', '无论', '非凡'):
+                wide = wide.replace(ff, '')
+            hits = sum((wide.count(w) for w in _NEGATION_WORDS))
+            hits += sum((1 for c in wide[-4:] if c in _NEGATIONS))
+            if hits == 1:
                 continue
             return True
         return False
@@ -508,6 +544,8 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
             return f'${fact.value:,.2f}'
         if fact.unit == 'pct':
             return f'{fact.value:+.2f}%'
+        if fact.unit == 'pct_plain':
+            return f'{fact.value:.2f}%'
         if fact.unit == 'ratio':
             return f'{fact.value:.4f}'
         if fact.unit == 'score':
@@ -586,17 +624,20 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
     def narrative_reward(template: str, store: FactStore, decision: Decision) -> tuple:
         """纯代码 reward (DSPy reward_fn 同构, 可单测): 返回 (reward, violations)。
 
-        reward = 0.5*溯源全过 + 0.3*证据引用达标 + 0.2*无矛盾措辞。
-        发布门禁要求 reward == 1.0 (三项全满), reward 只作尝试间选择。
-        """
+            reward = 0.5*溯源全过 + 0.3*证据引用达标 + 0.2*无矛盾措辞。
+            发布门禁要求 reward == 1.0 (三项全满), reward 只作尝试间选择。
+            """
         violations = []
         for m in re.finditer('(?<!\\{)\\{([a-zA-Z0-9_]+)\\}(?!\\})', template):
-            violations.append({'kind': 'grounding', 'token': m.group(0), 'pos': m.start(), 'reason': f'畸形占位符 {m.group(0)!r}, 应为 {{{{{m.group(1)}}}}}'})
+            violations.append({'kind': 'grounding', 'token': m.group(0), 'pos': m.start(), 'reason': f'malformed placeholder {m.group(0)!r}, expected {{{{{m.group(1)}}}}}'})
+        stripped = _PLACEHOLDER_RE.sub('', template)
+        if '{{' in stripped or '}}' in stripped:
+            violations.append({'kind': 'grounding', 'token': '{{', 'pos': stripped.find('{{'), 'reason': 'unclosed placeholder would leak into the text'})
         if '{{{' in template or '}}}' in template:
-            violations.append({'kind': 'grounding', 'token': '{{{', 'pos': template.find('{{{'), 'reason': '三花括号占位符不会被渲染'})
+            violations.append({'kind': 'grounding', 'token': '{{{', 'pos': template.find('{{{'), 'reason': 'triple-brace placeholders never render'})
         for m in _PLACEHOLDER_RE.finditer(template):
             if m.group(2):
-                violations.append({'kind': 'grounding', 'token': m.group(0), 'pos': m.start(), 'reason': f'占位符 {m.group(0)!r} 带格式 spec, 不允许 (格式由代码统一渲染)'})
+                violations.append({'kind': 'grounding', 'token': m.group(0), 'pos': m.start(), 'reason': f'placeholder {m.group(0)!r} carries a format spec; formatting is owned by code'})
         try:
             text, anchors = render_with_anchors(template, store)
             grounding = verify_anchored(text, anchors, store)
@@ -608,24 +649,37 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
         known = {f.fact_id for f in store.all()}
         refs &= known
         if len(refs) < 3:
-            violations.append({'kind': 'evidence_refs', 'pos': 0, 'reason': f'叙述只引用 {len(refs)} 个证据占位符, 至少需要 3 个'})
+            violations.append({'kind': 'evidence_refs', 'pos': 0, 'reason': f'narrative cites only {len(refs)} evidence placeholders; at least 3 required'})
         evidence_union = {e for d in decision.dimensions if d.state == 'scored' for e in d.evidence}
+        _DERIVED_INPUTS = {'volume_to_mcap': {'volume_24h_usd', 'market_cap_usd'}, 'mcap_to_fdv': {'market_cap_usd', 'fdv_usd'}, 'supply_ratio': {'circulating_supply', 'total_supply'}}
+        allowed_refs = {'price_usd', 'coverage_pct', 'risk_composite', 'market_cap_rank'}
+        for e in evidence_union:
+            allowed_refs.add(e)
+            allowed_refs |= _DERIVED_INPUTS.get(e, set())
+        _DIM_INPUTS = {'liquidity': {'volume_to_mcap', 'volume_24h_usd', 'market_cap_usd'}, 'dilution': {'mcap_to_fdv', 'market_cap_usd', 'fdv_usd', 'supply_ratio', 'circulating_supply', 'total_supply'}, 'volatility': {'change_24h_pct', 'change_7d_pct'}, 'size': {'market_cap_usd'}, 'drawdown': {'ath_change_pct'}}
+        for d in decision.dimensions:
+            if d.state == 'scored':
+                allowed_refs |= _DIM_INPUTS.get(d.name, set())
+        stray = refs - allowed_refs
+        if stray:
+            violations.append({'kind': 'evidence_refs', 'pos': 0, 'reason': f'placeholder cites facts outside scored-dimension evidence {sorted(stray)} (all refs must land inside scored evidence)'})
         if refs and evidence_union and (not refs & evidence_union):
-            violations.append({'kind': 'evidence_refs', 'pos': 0, 'reason': '引用占位符未包含任何已评分维度的证据 (凑数引用不算)'})
+            violations.append({'kind': 'evidence_refs', 'pos': 0, 'reason': 'cited placeholders include no scored-dimension evidence'})
         prose = _prose_only(template)
         for word in VERDICT_FORBIDDEN.get(decision.verdict, []):
             if _asserted(prose, word):
-                violations.append({'kind': 'verdict_contradiction', 'pos': prose.find(word), 'reason': f'措辞 {word!r} 与代码结论 {VERDICT_LABELS[decision.verdict]!r} 矛盾'})
+                violations.append({'kind': 'verdict_contradiction', 'pos': prose.find(word), 'reason': f'wording {word!r} contradicts the code verdict {VERDICT_LABELS[decision.verdict]!r}'})
         for d in decision.dimensions:
             for word in DIM_BAND_VOCAB[d.name]:
                 if d.state == 'scored' and word == d.band:
                     continue
-                if _asserted(prose, word):
-                    reason = f'措辞 {word!r} 与 {d.name} 实际档位 {d.band!r} 矛盾' if d.state == 'scored' else f'{d.name} 维度数据不足, 措辞 {word!r} 属无据断言'
+                if _asserted(prose, word, allow_negation=d.state == 'scored'):
+                    reason = f'wording {word!r} contradicts the actual {d.name} band {d.band!r}' if d.state == 'scored' else f'{d.name} has insufficient data; wording {word!r} is an unsupported assertion'
                     violations.append({'kind': 'band_contradiction', 'pos': prose.find(word), 'reason': reason})
-        cn = _CN_NUMERAL_RE.search(re.sub('万一|二十四小时|三十天|一百天', '', prose))
+        import unicodedata
+        cn = _CN_NUMERAL_RE.search(re.sub('万一|二十四小时|三十天|一百天', '', unicodedata.normalize('NFKC', prose)))
         if cn:
-            violations.append({'kind': 'grounding', 'token': cn.group(0), 'pos': cn.start(), 'reason': f'中文数字/量词 {cn.group(0)!r} 属无据定量断言, 数字只能用占位符'})
+            violations.append({'kind': 'grounding', 'token': cn.group(0), 'pos': cn.start(), 'reason': f'Chinese numeral/quantifier {cn.group(0)!r} is an unsupported quantitative claim; numbers may only come from placeholders'})
         grounding_ok = not any((v['kind'] == 'grounding' for v in violations))
         contradiction_ok = not any((v['kind'] in ('verdict_contradiction', 'band_contradiction') for v in violations))
         refs_score = min(1.0, len(refs) / 3.0)
@@ -818,8 +872,8 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
                     raise _CheckFailed(f'anchored verification failed: {named}')
                 decision = rederived['decision']
                 label = VERDICT_LABELS[decision.verdict]
-                if not bundle['text'].startswith(f'尽调结论:{label}'):
-                    raise _CheckFailed(f"text does not start with the code-rendered header '尽调结论:{label}'")
+                if not bundle['text'].startswith(f'Diligence verdict: {label}'):
+                    raise _CheckFailed(f"text does not start with the code-rendered header 'Diligence verdict: {label}'")
                 template = _reconstruct_template(bundle['text'], anchors)
                 reward, reward_violations = narrative_reward(template, store, decision)
                 if reward < 1.0 or reward_violations:
@@ -837,7 +891,7 @@ def _(dataclass, datetime, field, hashlib, json, math, re, time, timezone, uuid)
 @app.cell
 def _(base64, json, zlib):
     _BUNDLE_B64 = (
-        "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"
+        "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"
     )
     bundle_clean = json.loads(zlib.decompress(base64.b64decode(_BUNDLE_B64)))
     return (bundle_clean,)

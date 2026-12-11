@@ -107,6 +107,8 @@ def _format_value(fact: Fact, spec: Optional[str]) -> str:
         return f"${fact.value:,.2f}"
     if fact.unit == "pct":
         return f"{fact.value:+.2f}%"
+    if fact.unit == "pct_plain":
+        return f"{fact.value:.2f}%"
     if fact.unit == "ratio":
         return f"{fact.value:.4f}"
     if fact.unit == "score":

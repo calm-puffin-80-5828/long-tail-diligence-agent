@@ -1,0 +1,214 @@
+{
+ "bundle_version": "longtail-bundle-1",
+ "abstained": false,
+ "snapshot_id": "5c0fa82124e4146f48c73dd383e072e56ea2bf9c6cd0e79b4765edecb6a25f4d",
+ "key": "coingecko:/coins/nftpunk-finance",
+ "text": "Diligence verdict: Insufficient data (evidence coverage +33.33%). Scored dimensions are extreme; do not treat as low risk until evidence is complete.At a current price of $0.000000000003311, the token's recent change is -17.68% and its drawdown from all-time high is -98.95%. Liquidity is assessed as insufficient data, dilution is assessed as insufficient data, and size is assessed as insufficient data. Volatility is moderate volatility, while drawdown is extreme drawdown. Based on the available evidence, the verdict is Insufficient data.",
+ "anchors": [
+  {
+   "fact_id": "coverage_pct",
+   "exact": "+33.33%",
+   "start": 56,
+   "end": 63,
+   "prefix": "ficient data (evidence coverage ",
+   "suffix": "). Scored dimensions are extreme",
+   "spec": ""
+  },
+  {
+   "fact_id": "price_usd",
+   "exact": "$0.000000000003311",
+   "start": 171,
+   "end": 189,
+   "prefix": " complete.At a current price of ",
+   "suffix": ", the token's recent change is -",
+   "spec": ""
+  },
+  {
+   "fact_id": "change_7d_pct",
+   "exact": "-17.68%",
+   "start": 220,
+   "end": 227,
+   "prefix": "1, the token's recent change is ",
+   "suffix": " and its drawdown from all-time ",
+   "spec": ""
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "exact": "-98.95%",
+   "start": 267,
+   "end": 274,
+   "prefix": " drawdown from all-time high is ",
+   "suffix": ". Liquidity is assessed as insuf",
+   "spec": ""
+  }
+ ],
+ "provenance": [
+  {
+   "fact_id": "price_usd",
+   "value": 3.311e-12,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.current_price.usd"
+  },
+  {
+   "fact_id": "market_cap_usd",
+   "value": 0.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.market_cap.usd"
+  },
+  {
+   "fact_id": "fdv_usd",
+   "value": 331074.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.fully_diluted_valuation.usd"
+  },
+  {
+   "fact_id": "volume_24h_usd",
+   "value": 0.0,
+   "unit": "usd",
+   "origin": "coingecko:/coins/{id}.market_data.total_volume.usd"
+  },
+  {
+   "fact_id": "change_7d_pct",
+   "value": -17.68299,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.price_change_percentage_7d"
+  },
+  {
+   "fact_id": "ath_change_pct",
+   "value": -98.94906,
+   "unit": "pct",
+   "origin": "coingecko:/coins/{id}.market_data.ath_change_percentage.usd"
+  },
+  {
+   "fact_id": "circulating_supply",
+   "value": 0.0,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.circulating_supply"
+  },
+  {
+   "fact_id": "total_supply",
+   "value": 1e+17,
+   "unit": "count",
+   "origin": "coingecko:/coins/{id}.market_data.total_supply"
+  },
+  {
+   "fact_id": "supply_ratio",
+   "value": 0.0,
+   "unit": "ratio",
+   "origin": "circulating_supply / total_supply  <- circulating_supply, total_supply"
+  },
+  {
+   "fact_id": "coverage_pct",
+   "value": 33.33333333333333,
+   "unit": "pct",
+   "origin": "rubric:longtail-rubric-1.2.0"
+  },
+  {
+   "fact_id": "risk_composite",
+   "value": 65.0,
+   "unit": "score",
+   "origin": "rubric:longtail-rubric-1.2.0"
+  }
+ ],
+ "decision": {
+  "decision_id": "c0dbf8093ff053e5862b2a355d1bfe89",
+  "rubric_version": "longtail-rubric-1.2.0",
+  "snapshot_id": "5c0fa82124e4146f48c73dd383e072e56ea2bf9c6cd0e79b4765edecb6a25f4d",
+  "key": "coingecko:/coins/nftpunk-finance",
+  "intermediate_results": [
+   {
+    "dimension": "liquidity",
+    "state": "undefined",
+    "band": "",
+    "points": null,
+    "evidence": [],
+    "reason": "missing volume_24h_usd or market_cap_usd (or zero market cap); liquidity cannot be judged"
+   },
+   {
+    "dimension": "dilution",
+    "state": "undefined",
+    "band": "",
+    "points": null,
+    "evidence": [],
+    "reason": "missing fdv_usd or market_cap_usd; dilution/unlock pressure cannot be judged (common for long-tail tokens; never treated as low dilution)"
+   },
+   {
+    "dimension": "volatility",
+    "state": "scored",
+    "band": "moderate volatility",
+    "points": 40.0,
+    "evidence": [
+     "change_7d_pct"
+    ],
+    "reason": "|7d| 17.68%"
+   },
+   {
+    "dimension": "size",
+    "state": "undefined",
+    "band": "",
+    "points": null,
+    "evidence": [],
+    "reason": "missing market_cap_usd or zero market cap; size cannot be judged"
+   },
+   {
+    "dimension": "drawdown",
+    "state": "scored",
+    "band": "extreme drawdown",
+    "points": 90.0,
+    "evidence": [
+     "ath_change_pct"
+    ],
+    "reason": "-98.95% from ATH"
+   }
+  ],
+  "missing_facts": [
+   "change_24h_pct",
+   "market_cap_rank"
+  ],
+  "coverage": 0.3333,
+  "composite": 65.0,
+  "verdict": "INSUFFICIENT_DATA",
+  "verdict_label": "Insufficient data",
+  "rule_fired": "R1 coverage<0.5 -> default",
+  "extreme_scored": true,
+  "timestamp_wall": 1796740398.273245,
+  "replay_excludes": [
+   "timestamp_wall"
+  ]
+ },
+ "fetched_wall": 1796621136.0,
+ "upstream_time": 1796621076.0,
+ "snapshot_material": {
+  "key": "coingecko:/coins/nftpunk-finance",
+  "data_class": "price",
+  "payload": {
+   "id": "nftpunk-finance",
+   "symbol": "nftpunk",
+   "market_cap_rank": null,
+   "market_data": {
+    "current_price": {
+     "usd": 3.311e-12
+    },
+    "market_cap": {
+     "usd": 0.0
+    },
+    "fully_diluted_valuation": {
+     "usd": 331074
+    },
+    "total_volume": {
+     "usd": 0.0
+    },
+    "ath_change_percentage": {
+     "usd": -98.94906
+    },
+    "price_change_percentage_24h": null,
+    "price_change_percentage_7d": -17.68299,
+    "circulating_supply": 0.0,
+    "total_supply": 1e+17,
+    "market_cap_rank": null,
+    "last_updated": "2026-12-07T05:24:36.000Z"
+   }
+  }
+ },
+ "bundle_digest": "e2b17bb3c13b45972d33b6685a80375fcea9560b534b3702e6053d2e90a9b9f4"
+}

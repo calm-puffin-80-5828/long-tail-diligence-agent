@@ -1,7 +1,9 @@
 """Offline replay helpers shared by the submission scripts.
 
-The bundled payloads are real CoinGecko responses captured on
-2026-12-05 (see examples/). Freshness gates are evaluated at capture
+The bundled payloads are excerpts of real CoinGecko responses
+captured on 2026-12-05, truncated to the fields the rubric
+consumes (see examples/ and the README Endpoint tier note).
+Freshness gates are evaluated at capture
 time by pinning the plane clocks to the payload's own upstream
 timestamp, so every script runs offline, with no network and no API
 key, at any later date. This mirrors the fake-clock pattern used by
@@ -99,23 +101,25 @@ def scripted_llm_factory():
     def llm(feedback, context):
         state["calls"] += 1
         if state["calls"] == 1:
-            return ("该代币现价约 140 美元, 市值 {{market_cap_usd}}, "
-                    "成交额 {{volume_24h_usd}}。")
+            return ("The token trades near 140 dollars, market cap "
+                    "{{market_cap_usd}}, volume {{volume_24h_usd}}.")
         dims = {d["name"]: d for d in context["dimensions"]}
-        parts = ["现价 {{price_usd}}, 市值 {{market_cap_usd}}, "
-                 "二十四小时成交额 {{volume_24h_usd}}。"]
+        parts = ["Price {{price_usd}}, market cap {{market_cap_usd}}, "
+                 "daily volume {{volume_24h_usd}}. "]
         if dims["liquidity"]["state"] == "scored":
-            parts.append(f"流动性维度为{dims['liquidity']['band']}, "
-                         "量市比 {{volume_to_mcap}}。")
+            parts.append(f"Liquidity bands as {dims['liquidity']['band']}, "
+                         "volume-to-market-cap {{volume_to_mcap}}. ")
         if dims["dilution"]["state"] == "scored":
-            parts.append(f"稀释维度为{dims['dilution']['band']}, "
-                         "市值与 FDV 之比 {{mcap_to_fdv}}。")
+            parts.append(f"Dilution bands as {dims['dilution']['band']}, "
+                         "market cap to FDV {{mcap_to_fdv}}. ")
         else:
-            parts.append("FDV 数据缺失, 稀释维度无法判定, "
-                         "本报告不对其下结论。")
+            parts.append("FDV data is missing, so dilution cannot be "
+                         "judged and this report draws no conclusion "
+                         "on it. ")
         if dims["drawdown"]["state"] == "scored":
-            parts.append("距历史高点 {{ath_change_pct}}, "
-                         f"回撤维度为{dims['drawdown']['band']}。")
+            parts.append("Drawdown from the all-time high is "
+                         "{{ath_change_pct}}, banding as "
+                         f"{dims['drawdown']['band']}.")
         return "".join(parts)
 
     return llm

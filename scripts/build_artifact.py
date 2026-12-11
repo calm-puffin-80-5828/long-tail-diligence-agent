@@ -21,27 +21,30 @@ FIXED_DATE = (2026, 12, 7, 0, 0, 0)
 FILES = [
     "report/report.html",
     "examples/example_bundle.json",
+    "examples/example_bundle_solana.json",
+    "examples/example_bundle_longtail.json",
     "examples/narrative_cassette.json",
+    "examples/narrative_cassette_longtail.json",
     "demo/tamper.cast",
+    "docs/sbom.spdx.json",
 ]
 
 
 def main() -> int:
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     sums = []
-    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED,
-                         compresslevel=9) as z:
+    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_STORED) as z:
         for rel in sorted(FILES):
             data = open(os.path.join(ROOT, rel), "rb").read()
             sums.append(f"{hashlib.sha256(data).hexdigest()}  {rel}")
             info = zipfile.ZipInfo(rel, date_time=FIXED_DATE)
             info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED
             z.writestr(info, data)
         sums_data = ("\n".join(sums) + "\n").encode("utf-8")
         info = zipfile.ZipInfo("SHA256SUMS", date_time=FIXED_DATE)
         info.external_attr = 0o644 << 16
-        info.compress_type = zipfile.ZIP_DEFLATED
+        info.compress_type = zipfile.ZIP_STORED
         z.writestr(info, sums_data)
     digest = hashlib.sha256(open(OUT, "rb").read()).hexdigest()
     print(f"built {OUT}")

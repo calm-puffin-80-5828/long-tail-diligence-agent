@@ -10,43 +10,50 @@ table{border-collapse:collapse}th,td{border:1px solid #ddd;padding:.3em .6em;tex
 </style></head><body>
 <h1>Long Tail diligence report — BONK</h1>
 <p>Every highlighted number is a link. Click it to jump to the exact
-CoinGecko field it came from. This page was rendered only after the
-bundle below passed offline verification.</p>
+CoinGecko field it came from — or, for derived figures, to the
+formula over those fields. This page was rendered only after the
+bundle below passed offline verification. Tamper-evident, not
+tamper-proof: sealing proves the bundle was not changed after
+sealing, not that it was true when sealed. The LLM writes prose
+only; scores, arithmetic and publish gates are computed in code.</p>
+<p style="font-size:11pt">Data powered by
+<a href="https://www.coingecko.com">CoinGecko</a>
+(Powered by CoinGecko · Data by Coingecko API).</p>
 <section class="card">
-<h2>Verdict: CAUTION (谨慎)</h2>
+<h2>Verdict: CAUTION (Caution)</h2>
 <p>Composite risk score <a class="fact" href="#src-risk_composite">35.83</a>
 · evidence coverage <a class="fact" href="#src-coverage_pct">100.0%</a>
 · missing evidence: none</p>
 <table><tr><th>dimension</th><th>state</th><th>band</th><th>points</th><th>evidence</th><th>reason</th></tr>
-<tr><td>liquidity</td><td>scored</td><td>流动性充足</td><td>10.0</td><td><a href=#src-volume_to_mcap>volume_to_mcap</a></td><td>量市比 0.2733</td></tr><tr><td>dilution</td><td>scored</td><td>稀释压力低</td><td>10.0</td><td><a href=#src-mcap_to_fdv>mcap_to_fdv</a></td><td>市值/FDV 1.0000</td></tr><tr><td>volatility</td><td>scored</td><td>波动高</td><td>65.0</td><td><a href=#src-change_24h_pct>change_24h_pct</a></td><td>|24h| 18.05%</td></tr><tr><td>size</td><td>scored</td><td>中盘</td><td>30.0</td><td><a href=#src-market_cap_usd>market_cap_usd</a></td><td>市值 $146,492,511</td></tr><tr><td>drawdown</td><td>scored</td><td>回撤极深</td><td>90.0</td><td><a href=#src-ath_change_pct>ath_change_pct</a></td><td>距 ATH -97.14%</td></tr></table>
-<p>Rubric longtail-rubric-1.1.0 · decision a0afc33127fc58a8b4586ccfd8ef73d7
-· snapshot 591cdb893ca9c56b…
-· bundle digest c38d71e9e988f15f…</p>
+<tr><td>liquidity</td><td>scored</td><td>ample liquidity</td><td>10.0</td><td><a href=#src-volume_to_mcap>volume_to_mcap</a></td><td>volume-to-market-cap 0.2733</td></tr><tr><td>dilution</td><td>scored</td><td>low dilution pressure</td><td>10.0</td><td><a href=#src-mcap_to_fdv>mcap_to_fdv</a></td><td>market cap / FDV 1.0000</td></tr><tr><td>volatility</td><td>scored</td><td>high volatility</td><td>65.0</td><td><a href=#src-change_24h_pct>change_24h_pct</a></td><td>|24h| 18.05%</td></tr><tr><td>size</td><td>scored</td><td>mid-cap</td><td>30.0</td><td><a href=#src-market_cap_usd>market_cap_usd</a></td><td>market cap $146,492,511</td></tr><tr><td>drawdown</td><td>scored</td><td>extreme drawdown</td><td>90.0</td><td><a href=#src-ath_change_pct>ath_change_pct</a></td><td>-97.14% from ATH</td></tr></table>
+<p>Rubric longtail-rubric-1.2.0 · decision b3fe047f13ce575bbcf7c4e140c9e2ce
+· snapshot 8ec2092d677004b6…
+· bundle digest cbb0b8fd6e30e65b…</p>
 </section>
 <h2>Narrative (verified text, numbers linked)</h2>
-<p>尽调结论:谨慎(综合风险分 <a class="fact" href="#src-risk_composite">35.8</a>, 证据覆盖率 <a class="fact" href="#src-coverage_pct">+100.00%</a>)。现价 <a class="fact" href="#src-price_usd">$0.00000166</a>，市值 <a class="fact" href="#src-market_cap_usd">$146,492,511.00</a>，流动性维度为流动性充足，量市比 <a class="fact" href="#src-volume_to_mcap">0.2733</a>。稀释维度为稀释压力低，市值与完全稀释估值之比 <a class="fact" href="#src-mcap_to_fdv">1.0000</a>，规模维度为中盘。波动维度为波动高，二十四小时涨跌幅 <a class="fact" href="#src-change_24h_pct">-18.05%</a>，回撤维度为回撤极深，距历史高点变化 <a class="fact" href="#src-ath_change_pct">-97.14%</a>。</p>
+<p>Diligence verdict: Caution (composite risk score <a class="fact" href="#src-risk_composite">35.8</a>, evidence coverage <a class="fact" href="#src-coverage_pct">+100.00%</a>).At a price of <a class="fact" href="#src-price_usd">$0.00000166</a> and a market capitalization of <a class="fact" href="#src-market_cap_usd">$146,492,511.00</a>, the token presents mid-cap size with ample liquidity, while low dilution pressure is indicated by an mcap-to-fdv ratio of <a class="fact" href="#src-mcap_to_fdv">1.0000</a> and a supply ratio of <a class="fact" href="#src-supply_ratio">1.0000</a>. Recent volatility is high volatility, with a <a class="fact" href="#src-change_7d_pct">-20.26%</a> change over the stated period and an <a class="fact" href="#src-ath_change_pct">-97.14%</a> move from the all-time high, alongside extreme drawdown. Scored-dimension evidence includes a risk composite of <a class="fact" href="#src-risk_composite">35.8</a> and coverage of <a class="fact" href="#src-coverage_pct">+100.00%</a>, with market-cap rank at <a class="fact" href="#src-market_cap_rank">170</a> and volume-to-mcap at <a class="fact" href="#src-volume_to_mcap">0.2733</a>. The fixed verdict is Caution.</p>
 <h2>Sources</h2>
-<section class="source" id="src-price_usd"><h3>price_usd</h3><table><tr><th>fact</th><td>price_usd</td></tr><tr><th>report value</th><td>1.66e-06 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.current_price.usd</td></tr><tr><th>raw payload value</th><td>1.66e-06</td></tr></table></section>
-<section class="source" id="src-market_cap_usd"><h3>market_cap_usd</h3><table><tr><th>fact</th><td>market_cap_usd</td></tr><tr><th>report value</th><td>146492511.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.market_cap.usd</td></tr><tr><th>raw payload value</th><td>146492511</td></tr></table></section>
-<section class="source" id="src-fdv_usd"><h3>fdv_usd</h3><table><tr><th>fact</th><td>fdv_usd</td></tr><tr><th>report value</th><td>146492511.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.fully_diluted_valuation.usd</td></tr><tr><th>raw payload value</th><td>146492511</td></tr></table></section>
-<section class="source" id="src-volume_24h_usd"><h3>volume_24h_usd</h3><table><tr><th>fact</th><td>volume_24h_usd</td></tr><tr><th>report value</th><td>40036460.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.total_volume.usd</td></tr><tr><th>raw payload value</th><td>40036460</td></tr></table></section>
-<section class="source" id="src-change_24h_pct"><h3>change_24h_pct</h3><table><tr><th>fact</th><td>change_24h_pct</td></tr><tr><th>report value</th><td>-18.04738 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.price_change_percentage_24h</td></tr><tr><th>raw payload value</th><td>-18.04738</td></tr></table></section>
-<section class="source" id="src-change_7d_pct"><h3>change_7d_pct</h3><table><tr><th>fact</th><td>change_7d_pct</td></tr><tr><th>report value</th><td>-20.26387 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.price_change_percentage_7d</td></tr><tr><th>raw payload value</th><td>-20.26387</td></tr></table></section>
-<section class="source" id="src-ath_change_pct"><h3>ath_change_pct</h3><table><tr><th>fact</th><td>ath_change_pct</td></tr><tr><th>report value</th><td>-97.14199 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.ath_change_percentage.usd</td></tr><tr><th>raw payload value</th><td>-97.14199</td></tr></table></section>
-<section class="source" id="src-circulating_supply"><h3>circulating_supply</h3><table><tr><th>fact</th><td>circulating_supply</td></tr><tr><th>report value</th><td>87994263048837.08 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.circulating_supply</td></tr><tr><th>raw payload value</th><td>87994263048837.08</td></tr></table></section>
-<section class="source" id="src-total_supply"><h3>total_supply</h3><table><tr><th>fact</th><td>total_supply</td></tr><tr><th>report value</th><td>87994263048839.08 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.total_supply</td></tr><tr><th>raw payload value</th><td>87994263048839.08</td></tr></table></section>
-<section class="source" id="src-market_cap_rank"><h3>market_cap_rank</h3><table><tr><th>fact</th><td>market_cap_rank</td></tr><tr><th>report value</th><td>170.0 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.market_cap_rank</td></tr><tr><th>raw payload value</th><td>170</td></tr></table></section>
+<section class="source" id="src-price_usd"><h3>price_usd</h3><table><tr><th>fact</th><td>price_usd</td></tr><tr><th>report value</th><td>1.66e-06 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.current_price.usd</td></tr><tr><th>payload value (retained field)</th><td>1.66e-06</td></tr></table></section>
+<section class="source" id="src-market_cap_usd"><h3>market_cap_usd</h3><table><tr><th>fact</th><td>market_cap_usd</td></tr><tr><th>report value</th><td>146492511.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.market_cap.usd</td></tr><tr><th>payload value (retained field)</th><td>146492511</td></tr></table></section>
+<section class="source" id="src-fdv_usd"><h3>fdv_usd</h3><table><tr><th>fact</th><td>fdv_usd</td></tr><tr><th>report value</th><td>146492511.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.fully_diluted_valuation.usd</td></tr><tr><th>payload value (retained field)</th><td>146492511</td></tr></table></section>
+<section class="source" id="src-volume_24h_usd"><h3>volume_24h_usd</h3><table><tr><th>fact</th><td>volume_24h_usd</td></tr><tr><th>report value</th><td>40036460.0 (usd)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.total_volume.usd</td></tr><tr><th>payload value (retained field)</th><td>40036460</td></tr></table></section>
+<section class="source" id="src-change_24h_pct"><h3>change_24h_pct</h3><table><tr><th>fact</th><td>change_24h_pct</td></tr><tr><th>report value</th><td>-18.04738 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.price_change_percentage_24h</td></tr><tr><th>payload value (retained field)</th><td>-18.04738</td></tr></table></section>
+<section class="source" id="src-change_7d_pct"><h3>change_7d_pct</h3><table><tr><th>fact</th><td>change_7d_pct</td></tr><tr><th>report value</th><td>-20.26387 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.price_change_percentage_7d</td></tr><tr><th>payload value (retained field)</th><td>-20.26387</td></tr></table></section>
+<section class="source" id="src-ath_change_pct"><h3>ath_change_pct</h3><table><tr><th>fact</th><td>ath_change_pct</td></tr><tr><th>report value</th><td>-97.14199 (pct)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.ath_change_percentage.usd</td></tr><tr><th>payload value (retained field)</th><td>-97.14199</td></tr></table></section>
+<section class="source" id="src-circulating_supply"><h3>circulating_supply</h3><table><tr><th>fact</th><td>circulating_supply</td></tr><tr><th>report value</th><td>87994263048837.08 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.circulating_supply</td></tr><tr><th>payload value (retained field)</th><td>87994263048837.08</td></tr></table></section>
+<section class="source" id="src-total_supply"><h3>total_supply</h3><table><tr><th>fact</th><td>total_supply</td></tr><tr><th>report value</th><td>87994263048839.08 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.total_supply</td></tr><tr><th>payload value (retained field)</th><td>87994263048839.08</td></tr></table></section>
+<section class="source" id="src-market_cap_rank"><h3>market_cap_rank</h3><table><tr><th>fact</th><td>market_cap_rank</td></tr><tr><th>report value</th><td>170.0 (count)</td></tr><tr><th>origin</th><td>coingecko:/coins/{id}.market_data.market_cap_rank</td></tr><tr><th>payload value (retained field)</th><td>170</td></tr></table></section>
 <section class="source" id="src-mcap_to_fdv"><h3>mcap_to_fdv</h3><table><tr><th>fact</th><td>mcap_to_fdv</td></tr><tr><th>report value</th><td>1.0 (ratio)</td></tr><tr><th>formula</th><td>market_cap_usd / fdv_usd</td></tr><tr><th>inputs</th><td><a href="#src-market_cap_usd">market_cap_usd</a>, <a href="#src-fdv_usd">fdv_usd</a></td></tr><tr><th>origin</th><td>market_cap_usd / fdv_usd  &lt;- market_cap_usd, fdv_usd</td></tr></table></section>
 <section class="source" id="src-volume_to_mcap"><h3>volume_to_mcap</h3><table><tr><th>fact</th><td>volume_to_mcap</td></tr><tr><th>report value</th><td>0.2733003873488113 (ratio)</td></tr><tr><th>formula</th><td>volume_24h_usd / market_cap_usd</td></tr><tr><th>inputs</th><td><a href="#src-volume_24h_usd">volume_24h_usd</a>, <a href="#src-market_cap_usd">market_cap_usd</a></td></tr><tr><th>origin</th><td>volume_24h_usd / market_cap_usd  &lt;- volume_24h_usd, market_cap_usd</td></tr></table></section>
 <section class="source" id="src-supply_ratio"><h3>supply_ratio</h3><table><tr><th>fact</th><td>supply_ratio</td></tr><tr><th>report value</th><td>0.9999999999999772 (ratio)</td></tr><tr><th>formula</th><td>circulating_supply / total_supply</td></tr><tr><th>inputs</th><td><a href="#src-circulating_supply">circulating_supply</a>, <a href="#src-total_supply">total_supply</a></td></tr><tr><th>origin</th><td>circulating_supply / total_supply  &lt;- circulating_supply, total_supply</td></tr></table></section>
-<section class="source" id="src-coverage_pct"><h3>coverage_pct</h3><table><tr><th>fact</th><td>coverage_pct</td></tr><tr><th>report value</th><td>100.0 (pct)</td></tr><tr><th>origin</th><td>rubric:longtail-rubric-1.1.0</td></tr></table></section>
-<section class="source" id="src-risk_composite"><h3>risk_composite</h3><table><tr><th>fact</th><td>risk_composite</td></tr><tr><th>report value</th><td>35.833333333333336 (score)</td></tr><tr><th>origin</th><td>rubric:longtail-rubric-1.1.0</td></tr></table></section>
+<section class="source" id="src-coverage_pct"><h3>coverage_pct</h3><table><tr><th>fact</th><td>coverage_pct</td></tr><tr><th>report value</th><td>100.0 (pct)</td></tr><tr><th>origin</th><td>rubric:longtail-rubric-1.2.0</td></tr></table></section>
+<section class="source" id="src-risk_composite"><h3>risk_composite</h3><table><tr><th>fact</th><td>risk_composite</td></tr><tr><th>report value</th><td>35.833333333333336 (score)</td></tr><tr><th>origin</th><td>rubric:longtail-rubric-1.2.0</td></tr></table></section>
 <h2>Receipt</h2>
 <table>
 <tr><th>bundle version</th><td>longtail-bundle-1</td></tr>
 <tr><th>key</th><td>coingecko:/coins/bonk</td></tr>
-<tr><th>snapshot_id</th><td>591cdb893ca9c56bb3e8f985ac3bab854f2c553bd822e3a7ccebe2c2abdfd6df</td></tr>
-<tr><th>bundle_digest</th><td>c38d71e9e988f15fe29a35faf9c80206fe9ccffe91178b100652fab6b10b5473</td></tr>
+<tr><th>snapshot_id</th><td>8ec2092d677004b6a4b4cf2a2300b5f983bb3f07254a89b4b471faa690a4c52b</td></tr>
+<tr><th>bundle_digest</th><td>cbb0b8fd6e30e65ba5b2d9c9c3588dc137a9ffebec01d00e79aa7ebf16c3569b</td></tr>
 <tr><th>fetched</th><td>2026-12-05T13:44:34Z</td></tr>
 <tr><th>upstream</th><td>2026-12-05T13:43:51Z</td></tr>
 <tr><th>offline verification</th><td>PASS (single-bundle verify_bundle ok=true at build time, no snapshot store)</td></tr>
@@ -54,4 +61,15 @@ bundle below passed offline verification.</p>
 <p>Reproduce: <code>python3 scripts/build_report.py</code> ·
 Tamper test: <code>python3 scripts/tamper_repro.py</code> ·
 Look up one fact: <code>python3 scripts/show_source.py price_usd</code></p>
+<footer style="font-size:11pt;border-top:1px solid #ccc;margin-top:2em;padding-top:1em">
+<p>Data powered by <a href="https://www.coingecko.com">CoinGecko</a>
+· Powered by CoinGecko · Data by Coingecko API. Market data above
+are point-in-time snapshots (see Receipt timestamps), not live
+data, truncated to the fields the rubric consumes; the full
+captured responses are anchored by hash in the README. Scores,
+bands and verdicts are computed by this project's rubric — they
+are not CoinGecko fields. On-chain data powered by CoinGecko
+will apply to the planned DEX source; no on-chain data ships in
+this bundle.</p>
+</footer>
 </body></html>

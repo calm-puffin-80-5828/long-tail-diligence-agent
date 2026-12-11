@@ -222,11 +222,21 @@ def _(mo):
         """
         # Long Tail — attack the bundle yourself
 
-        Every number in this diligence report traces to a raw CoinGecko
-        payload field. This page runs the **same verifier** that ships
-        in `src/diligence_service.py` (extracted mechanically by
-        `demo/build_interactive.py`, agreement-tested against the core)
-        entirely in your browser — no server, no API key.
+        Every figure in this report is either a CoinGecko field shown
+        with its exact field path, or a value derived in code from
+        such fields with its formula shown. Tamper-evident, not
+        tamper-proof: sealing proves the bundle was not changed
+        after sealing, not that it was true when sealed. The LLM
+        writes prose only; scores, arithmetic and publish gates are
+        computed in code. This page runs the **same verifier** that
+        ships in `src/diligence_service.py` (extracted mechanically
+        by `demo/build_interactive.py`, agreement-tested against the
+        core) entirely in your browser — no server, no API key.
+
+        Data powered by [CoinGecko](https://www.coingecko.com)
+        (Powered by CoinGecko · Data by Coingecko API). The shipped
+        payload material is a point-in-time snapshot truncated to
+        the fields the rubric consumes.
 
         Pick a tamper below. The clean bundle verifies; every tamper
         is refused with the failing check named. Toggle **rehash** to

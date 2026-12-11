@@ -1,11 +1,11 @@
 {
  "cassette_version": "narrative-cassette-1",
  "entries": {
-  "524092139addb54a28d344e4c799abd4ed284020d18769654547e53948ea5d48": {
+  "6886b90e6de9316477f80aee25999023ffefc208c00ba313637384691b7214e1": {
    "context": {
     "dimensions": [
      {
-      "band": "流动性充足",
+      "band": "ample liquidity",
       "evidence": [
        "volume_to_mcap"
       ],
@@ -13,7 +13,7 @@
       "state": "scored"
      },
      {
-      "band": "稀释压力低",
+      "band": "low dilution pressure",
       "evidence": [
        "mcap_to_fdv"
       ],
@@ -21,7 +21,7 @@
       "state": "scored"
      },
      {
-      "band": "波动高",
+      "band": "high volatility",
       "evidence": [
        "change_24h_pct"
       ],
@@ -29,7 +29,7 @@
       "state": "scored"
      },
      {
-      "band": "大盘",
+      "band": "mid-cap",
       "evidence": [
        "market_cap_usd"
       ],
@@ -37,7 +37,7 @@
       "state": "scored"
      },
      {
-      "band": "回撤深",
+      "band": "extreme drawdown",
       "evidence": [
        "ath_change_pct"
       ],
@@ -63,17 +63,17 @@
      "risk_composite"
     ],
     "missing_facts": [],
-    "verdict_label": "观察"
+    "verdict_label": "Caution"
    },
    "feedback": "",
-   "response": "当前价格 {{price_usd}}，市值 {{market_cap_usd}}；规模维度为大盘，市值排名 {{market_cap_rank}}。流动性维度为流动性充足，量市比 {{volume_to_mcap}}；稀释维度为稀释压力低，市值与完全稀释估值比 {{mcap_to_fdv}}。波动维度为波动高，二十四小时涨跌幅 {{change_24h_pct}}；回撤维度为回撤深，距历史高点回撤 {{ath_change_pct}}。",
-   "response_sha256": "644665215659ef498e06da548ddab0c27442d6eb252a1eedc194fc83ebfcd02d"
+   "response": "At a price of {{price_usd}} and a market capitalization of {{market_cap_usd}}, the token presents mid-cap size with ample liquidity, while low dilution pressure is indicated by an mcap-to-fdv ratio of {{mcap_to_fdv}} and a supply ratio of {{supply_ratio}}. Recent volatility is high volatility, with a {{change_7d_pct}} change over the stated period and an {{ath_change_pct}} move from the all-time high, alongside extreme drawdown. Scored-dimension evidence includes a risk composite of {{risk_composite}} and coverage of {{coverage_pct}}, with market-cap rank at {{market_cap_rank}} and volume-to-mcap at {{volume_to_mcap}}. The fixed verdict is Caution.",
+   "response_sha256": "08b0b3d8a558198dbaa1869dc0858f01a21fd3b4156c77584fbc705fdf46fce6"
   },
-  "f72548627a668ca64bc5409fc6640cd0353de6178c7c96bce1c291f247b716d6": {
+  "d234593483a4b1e161c7b3a144d1eec18b5c9e22275e7a31b4cf6de24748f337": {
    "context": {
     "dimensions": [
      {
-      "band": "流动性充足",
+      "band": "ample liquidity",
       "evidence": [
        "volume_to_mcap"
       ],
@@ -81,7 +81,7 @@
       "state": "scored"
      },
      {
-      "band": "稀释压力低",
+      "band": "low dilution pressure",
       "evidence": [
        "mcap_to_fdv"
       ],
@@ -89,7 +89,7 @@
       "state": "scored"
      },
      {
-      "band": "波动高",
+      "band": "high volatility",
       "evidence": [
        "change_24h_pct"
       ],
@@ -97,7 +97,7 @@
       "state": "scored"
      },
      {
-      "band": "中盘",
+      "band": "large-cap",
       "evidence": [
        "market_cap_usd"
       ],
@@ -105,7 +105,7 @@
       "state": "scored"
      },
      {
-      "band": "回撤极深",
+      "band": "deep drawdown",
       "evidence": [
        "ath_change_pct"
       ],
@@ -131,14 +131,14 @@
      "risk_composite"
     ],
     "missing_facts": [],
-    "verdict_label": "谨慎"
+    "verdict_label": "Watch"
    },
    "feedback": "",
-   "response": "现价 {{price_usd}}，市值 {{market_cap_usd}}，流动性维度为流动性充足，量市比 {{volume_to_mcap}}。稀释维度为稀释压力低，市值与完全稀释估值之比 {{mcap_to_fdv}}，规模维度为中盘。波动维度为波动高，二十四小时涨跌幅 {{change_24h_pct}}，回撤维度为回撤极深，距历史高点变化 {{ath_change_pct}}。",
-   "response_sha256": "26cefcbef880c97367e69b6d9a64e466cadb933fca8304e154803d037a386280"
+   "response": "This token trades at {{price_usd}} with a {{market_cap_usd}} market capitalization and {{fdv_usd}} fully diluted valuation, placing it in the large-cap band. The liquidity profile shows ample liquidity against {{volume_to_mcap}}, and dilution shows low dilution pressure with {{mcap_to_fdv}} and {{supply_ratio}}. Volatility remains high volatility, with {{ath_change_pct}} from the prior peak and a deep drawdown profile. Scored-dimension evidence includes {{risk_composite}} and {{coverage_pct}}, supporting a Watch verdict rather than a clean pass.",
+   "response_sha256": "17647088b5e5bdbd042dbe65a79077f49bacb51e5e14f9a68c6211110b65fe5b"
   }
  },
  "model_label": "tokenrouter:deepseek/deepseek-v4.1-flash-1017-free",
- "prompt_version": "narrative-prompt-1",
- "recorded_at": "2026-12-06T21:30+08:00"
+ "prompt_version": "narrative-prompt-2",
+ "recorded_at": "2026-12-08T15:30+08:00"
 }

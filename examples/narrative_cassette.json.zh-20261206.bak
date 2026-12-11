@@ -1,0 +1,144 @@
+{
+ "cassette_version": "narrative-cassette-1",
+ "entries": {
+  "524092139addb54a28d344e4c799abd4ed284020d18769654547e53948ea5d48": {
+   "context": {
+    "dimensions": [
+     {
+      "band": "流动性充足",
+      "evidence": [
+       "volume_to_mcap"
+      ],
+      "name": "liquidity",
+      "state": "scored"
+     },
+     {
+      "band": "稀释压力低",
+      "evidence": [
+       "mcap_to_fdv"
+      ],
+      "name": "dilution",
+      "state": "scored"
+     },
+     {
+      "band": "波动高",
+      "evidence": [
+       "change_24h_pct"
+      ],
+      "name": "volatility",
+      "state": "scored"
+     },
+     {
+      "band": "大盘",
+      "evidence": [
+       "market_cap_usd"
+      ],
+      "name": "size",
+      "state": "scored"
+     },
+     {
+      "band": "回撤深",
+      "evidence": [
+       "ath_change_pct"
+      ],
+      "name": "drawdown",
+      "state": "scored"
+     }
+    ],
+    "fact_ids": [
+     "price_usd",
+     "market_cap_usd",
+     "fdv_usd",
+     "volume_24h_usd",
+     "change_24h_pct",
+     "change_7d_pct",
+     "ath_change_pct",
+     "circulating_supply",
+     "total_supply",
+     "market_cap_rank",
+     "mcap_to_fdv",
+     "volume_to_mcap",
+     "supply_ratio",
+     "coverage_pct",
+     "risk_composite"
+    ],
+    "missing_facts": [],
+    "verdict_label": "观察"
+   },
+   "feedback": "",
+   "response": "当前价格 {{price_usd}}，市值 {{market_cap_usd}}；规模维度为大盘，市值排名 {{market_cap_rank}}。流动性维度为流动性充足，量市比 {{volume_to_mcap}}；稀释维度为稀释压力低，市值与完全稀释估值比 {{mcap_to_fdv}}。波动维度为波动高，二十四小时涨跌幅 {{change_24h_pct}}；回撤维度为回撤深，距历史高点回撤 {{ath_change_pct}}。",
+   "response_sha256": "644665215659ef498e06da548ddab0c27442d6eb252a1eedc194fc83ebfcd02d"
+  },
+  "f72548627a668ca64bc5409fc6640cd0353de6178c7c96bce1c291f247b716d6": {
+   "context": {
+    "dimensions": [
+     {
+      "band": "流动性充足",
+      "evidence": [
+       "volume_to_mcap"
+      ],
+      "name": "liquidity",
+      "state": "scored"
+     },
+     {
+      "band": "稀释压力低",
+      "evidence": [
+       "mcap_to_fdv"
+      ],
+      "name": "dilution",
+      "state": "scored"
+     },
+     {
+      "band": "波动高",
+      "evidence": [
+       "change_24h_pct"
+      ],
+      "name": "volatility",
+      "state": "scored"
+     },
+     {
+      "band": "中盘",
+      "evidence": [
+       "market_cap_usd"
+      ],
+      "name": "size",
+      "state": "scored"
+     },
+     {
+      "band": "回撤极深",
+      "evidence": [
+       "ath_change_pct"
+      ],
+      "name": "drawdown",
+      "state": "scored"
+     }
+    ],
+    "fact_ids": [
+     "price_usd",
+     "market_cap_usd",
+     "fdv_usd",
+     "volume_24h_usd",
+     "change_24h_pct",
+     "change_7d_pct",
+     "ath_change_pct",
+     "circulating_supply",
+     "total_supply",
+     "market_cap_rank",
+     "mcap_to_fdv",
+     "volume_to_mcap",
+     "supply_ratio",
+     "coverage_pct",
+     "risk_composite"
+    ],
+    "missing_facts": [],
+    "verdict_label": "谨慎"
+   },
+   "feedback": "",
+   "response": "现价 {{price_usd}}，市值 {{market_cap_usd}}，流动性维度为流动性充足，量市比 {{volume_to_mcap}}。稀释维度为稀释压力低，市值与完全稀释估值之比 {{mcap_to_fdv}}，规模维度为中盘。波动维度为波动高，二十四小时涨跌幅 {{change_24h_pct}}，回撤维度为回撤极深，距历史高点变化 {{ath_change_pct}}。",
+   "response_sha256": "26cefcbef880c97367e69b6d9a64e466cadb933fca8304e154803d037a386280"
+  }
+ },
+ "model_label": "tokenrouter:deepseek/deepseek-v4.1-flash-1017-free",
+ "prompt_version": "narrative-prompt-1",
+ "recorded_at": "2026-12-06T21:30+08:00"
+}

@@ -1,0 +1,28 @@
+{
+ "id": "nftpunk-finance",
+ "symbol": "nftpunk",
+ "market_cap_rank": null,
+ "market_data": {
+  "current_price": {
+   "usd": 3.311e-12
+  },
+  "market_cap": {
+   "usd": 0.0
+  },
+  "fully_diluted_valuation": {
+   "usd": 331074
+  },
+  "total_volume": {
+   "usd": 0.0
+  },
+  "ath_change_percentage": {
+   "usd": -98.94906
+  },
+  "price_change_percentage_24h": null,
+  "price_change_percentage_7d": -17.68299,
+  "circulating_supply": 0.0,
+  "total_supply": 1e+17,
+  "market_cap_rank": null,
+  "last_updated": "2026-12-07T05:24:36.000Z"
+ }
+}
