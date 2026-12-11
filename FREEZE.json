@@ -1,6 +1,6 @@
 {
   "format": "long-tail-freeze/1",
-  "created_at": "2026-12-11T03:23:09.850001+00:00",
+  "created_at": "2026-12-11T03:24:43.363076+00:00",
   "valid_until": "2026-12-16T07:59:00+08:00",
   "excluded_patterns": [
     "FREEZE.json",
@@ -37,12 +37,12 @@
     },
     {
       "path": "demo/build_interactive.py",
-      "sha256": "0a2e91b2f51e6cb2d11aee07be8929ff066f7377dfd873c9d416b09bf907e618",
+      "sha256": "e1d6d2e2a82393cbe53146820138c175654e1a4af3e98f6c6ba88161d9462b0d",
       "size": 16598
     },
     {
       "path": "demo/interactive.py",
-      "sha256": "0c156095d1fa3cff204f3d512ca1701cd25ceb1c21d69d96481a5f12f8d5da55",
+      "sha256": "eb27fec13114860a6b7e024239947e8944f55a2bd2335036beee1791505ca20b",
       "size": 57184
     },
     {
@@ -273,5 +273,5 @@
     },
     "artifact_sha256": "787bff3a03e713a3c20b2f807602b459c38470367b39cbe6d4d5f7a4973a4b19"
   },
-  "digest": "a93977ad06fee589651d35dda611d40a601bf2ad5f04d04b3340dacf6e194428"
+  "digest": "05429df8ace5e47d98c12af5add03df8abd1e131202eeb4e2e41685809a4cd2b"
 }
