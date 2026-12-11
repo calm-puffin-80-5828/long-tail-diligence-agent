@@ -36,9 +36,9 @@ jobs:
         run: python3 scripts/build_report.py
 
       - name: README facts drift check
-              run: python3 scripts/check_readme_facts.py
+        run: python3 scripts/check_readme_facts.py
               
-              - name: Build deterministic evidence artifact
+      - name: Build deterministic evidence artifact
         run: python3 scripts/build_artifact.py
 
       - name: Attest artifact provenance
