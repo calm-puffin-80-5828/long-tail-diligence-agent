@@ -915,6 +915,33 @@ def _(bundle_clean, mo):
 
 
 @app.cell
+def _(mo, result, tamper_choice):
+    if result["ok"]:
+        _banner = mo.callout(
+            mo.md(
+                f"**VERIFIED** — `{tamper_choice.value}` bundle passes "
+                f"all {len(result['checks'])} checks; render allowed."
+            ),
+            kind="success",
+        )
+    else:
+        _rows = "\n".join(
+            f"| `{f['check']}` | {f['detail'][:180]} |"
+            for f in result["failures"]
+        )
+        _banner = mo.callout(
+            mo.md(
+                f"**REFUSED (HTTP 422)** — `{tamper_choice.value}` "
+                f"caught by {len(result['failures'])} check(s):\n\n"
+                f"| check | detail |\n|---|---|\n{_rows}"
+            ),
+            kind="danger",
+        )
+    _banner
+    return
+
+
+@app.cell
 def _(mo):
     tamper_choice = mo.ui.dropdown(
         options=[
@@ -975,33 +1002,6 @@ def _(bundle_clean, bundle_digest, copy, forged_price, rehash,
     )
     result = verify_bundle(attacked)
     return attacked, result
-
-
-@app.cell
-def _(mo, result, tamper_choice):
-    if result["ok"]:
-        _banner = mo.callout(
-            mo.md(
-                f"**VERIFIED** — `{tamper_choice.value}` bundle passes "
-                f"all {len(result['checks'])} checks; render allowed."
-            ),
-            kind="success",
-        )
-    else:
-        _rows = "\n".join(
-            f"| `{f['check']}` | {f['detail'][:180]} |"
-            for f in result["failures"]
-        )
-        _banner = mo.callout(
-            mo.md(
-                f"**REFUSED (HTTP 422)** — `{tamper_choice.value}` "
-                f"caught by {len(result['failures'])} check(s):\n\n"
-                f"| check | detail |\n|---|---|\n{_rows}"
-            ),
-            kind="danger",
-        )
-    _banner
-    return
 
 
 @app.cell
