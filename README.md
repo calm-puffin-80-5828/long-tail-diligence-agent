@@ -1,5 +1,16 @@
 # Long Tail — verifiable token diligence
 
+**An AI token-diligence agent on CoinGecko data — every number
+traces to a hashed source snapshot, and any tampering is
+detectable.**
+
+> Long Tail doesn't claim to detect wash trading; it makes every
+> claim in a diligence report auditable, reproducible, and
+> tamper-evident. If upstream data is itself manipulated, the
+> snapshot faithfully records what CoinGecko said — what Long
+> Tail guarantees is that the report you read is exactly the
+> report the evidence supports, and any later edit is caught.
+
 **Every figure in the report is either a CoinGecko Demo field
 shown with its exact field path, or a value derived in code from
 such fields with its formula shown. Edit the evidence and the
@@ -51,6 +62,7 @@ incomplete evidence earns a named refusal. Both bundles ship
 in `examples/` and re-derive offline (see Verify below).
 
 [Attack it in your browser](https://calm-puffin-80-5828.github.io/long-tail-diligence-agent/)
+· [Watch the demo video (79.8s, English subtitles)](https://github.com/calm-puffin-80-5828/long-tail-diligence-agent/releases/download/v6.2-submission/long-tail-verifiable-token-diligence.mp4)
 · [Watch the terminal evidence](demo/tamper.gif) ·
 [Verify the release artifact](#3-verify-the-artifacts-origin-cryptographically)
 
@@ -306,6 +318,69 @@ both are optional paths.
   freeze. Any post-freeze edit is therefore detectable before
   submission, not after.
 
+## CoinGecko usage
+
+One endpoint, by design: **`GET /coins/{id}`** (Demo tier),
+`market_data` only. Every fact the rubric consumes re-derives
+from that single response, so the evidence boundary stays
+auditable end to end. Fields consumed (exact paths, as recorded
+in each bundle's provenance table; ingest code in
+`src/diligence_core.py`):
+
+- `market_data.current_price.usd` (required)
+- `market_data.market_cap.usd`
+- `market_data.fully_diluted_valuation.usd`
+- `market_data.total_volume.usd`
+- `market_data.price_change_percentage_24h`
+- `market_data.price_change_percentage_7d`
+- `market_data.ath_change_percentage.usd`
+- `market_data.circulating_supply`, `market_data.total_supply`
+- `market_data.market_cap_rank`, plus `last_updated`
+
+Optional fields that are missing drive their dimension
+`undefined`, never zero — see the NFTPunk.Finance case.
+
+**Snapshot mechanism.** At capture time the full response is
+hashed into a content-addressed snapshot
+(`snapshot_id_for(key, "price", payload)`, key
+`coingecko:/coins/{id}`; `src/snapshot_plane.py`). The shipped
+bundle embeds the payload truncated to the consumed fields
+(USD only) as `snapshot_material`, which hashes to the
+bundle's `snapshot_id`; the pre-truncation full-response hash
+is published in Endpoint tier below, so anyone holding a full
+response can hash-check it against the sealed capture.
+Verification re-derives every fact from the embedded material
+offline — no CoinGecko call, no API key. Scores, bands and
+verdicts are computed by this project's rubric; they are not
+CoinGecko fields. **Data powered by
+[CoinGecko](https://www.coingecko.com).**
+
+## Who does what: LLM vs deterministic code
+
+The trust split is the product. **Deterministic code** owns
+everything a judge must be able to re-derive: fact ingestion
+from the snapshot, the five-dimension rubric, coverage gating,
+composite arithmetic, verdict rules, bundle sealing, and
+offline verification (`src/diligence_core.py`,
+`src/diligence_service.py`). Same snapshot in, same verdict
+out, byte for byte — verification never calls a model.
+
+**The LLM** owns prose only: it drafts the narrative that
+explains a verdict the code already reached. It cannot invent
+figures: the narrative may reference facts only through
+placeholders bound to the fact store, and a pure-code reward
+function (`narrative_reward` in `src/diligence_core.py`)
+rejects bare numbers, malformed or unclosed placeholders, and
+verdict-contradicting wording. Below a perfect reward the
+narrative abstains and only the auditable verdict ships. That
+is why the LLM's output is itself verifiable: every number in
+the prose resolves to an anchored fact, and
+`narrative_anchors` is one of the four tamper checks — edit a
+number in the narrative and verification refuses by name. The
+shipped narrative was recorded once from a real model into a
+hash-checked cassette (`examples/narrative_cassette.json`) and
+replays deterministically; see "Recorded, not scripted" below.
+
 ## Endpoint tier
 
 The pipeline reads only `GET /coins/{id}` `market_data` fields —
@@ -347,6 +422,18 @@ CoinGecko will apply to the planned DEX source; no on-chain
 data ships in the current bundles.
 
 ## Known limitations (stated plainly)
+
+- Long Tail doesn't claim to detect wash trading; it makes
+  every claim in a diligence report auditable, reproducible,
+  and tamper-evident. Manipulated upstream data is recorded
+  faithfully, not detected.
+- BONK used as a reference; rubric is designed for long-tail
+  tokens with sparse data (the NFTPunk.Finance bundle shows
+  the sparse-data path).
+- The demo video's presenter is an AI-generated persona with
+  a cloned voice, disclosed here rather than discovered: the
+  product claim is about evidence, and the presenter is
+  presentation, not evidence.
 
 - Verification proves bundle ↔ snapshot ↔ rubric consistency.
   Whether the snapshot itself is truthful still trusts upstream
