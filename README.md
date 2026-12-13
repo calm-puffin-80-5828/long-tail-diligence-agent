@@ -355,6 +355,16 @@ verdicts are computed by this project's rubric; they are not
 CoinGecko fields. **Data powered by
 [CoinGecko](https://www.coingecko.com).**
 
+**Solana usage.** Long Tail is diligence tooling for Solana
+long-tail tokens: the shipped cases are Solana-ecosystem
+assets (BONK, SOLANA, NFTPunk.Finance) captured from
+CoinGecko, the rubric is designed for sparse-data Solana
+tokens where fields go missing, and the agent's operating
+wallet is a Solana wallet. On-chain DEX liquidity as a second
+snapshot source under the same provenance rules is the planned
+extension (see Endpoint tier); no on-chain data ships in the
+current bundles, and this README does not claim otherwise.
+
 ## Who does what: LLM vs deterministic code
 
 The trust split is the product. **Deterministic code** owns
