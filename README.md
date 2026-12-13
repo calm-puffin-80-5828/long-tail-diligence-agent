@@ -1,8 +1,8 @@
 # Long Tail — verifiable token diligence
 
 **An AI token-diligence agent on CoinGecko data — every number
-traces to a hashed source snapshot, and any tampering is
-detectable.**
+traces to a hashed source snapshot, and any tampering with the
+report is detectable.**
 
 > Long Tail doesn't claim to detect wash trading; it makes every
 > claim in a diligence report auditable, reproducible, and
@@ -63,6 +63,7 @@ in `examples/` and re-derive offline (see Verify below).
 
 [Attack it in your browser](https://calm-puffin-80-5828.github.io/long-tail-diligence-agent/)
 · [Watch the demo video (79.8s, English subtitles)](https://github.com/calm-puffin-80-5828/long-tail-diligence-agent/releases/download/v6.2-submission/long-tail-verifiable-token-diligence.mp4)
+<!-- VIDEO-LINK-PLACEHOLDER: replace the GitHub Release video link above with the YouTube/Loom/X link once uploaded (listing requires YouTube/Loom/X hosting). -->
 · [Watch the terminal evidence](demo/tamper.gif) ·
 [Verify the release artifact](#3-verify-the-artifacts-origin-cryptographically)
 

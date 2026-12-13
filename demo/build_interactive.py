@@ -238,6 +238,13 @@ def _(mo):
         payload material is a point-in-time snapshot truncated to
         the fields the rubric consumes.
 
+        **Live verification, not a screenshot.** Nothing on this
+        page is pre-rendered: the VERIFIED banner below is computed
+        in your browser when the page loads (Pyodide cold start,
+        ~15-20s on desktop; the banner appears only after the
+        verifier has actually run). Change the Tamper class below
+        to re-run the verifier live and watch it refuse.
+
         Pick a tamper below. The clean bundle verifies; every tamper
         is refused with the failing check named. Toggle **rehash** to
         see why a recomputed digest alone cannot save a forged bundle:

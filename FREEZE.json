@@ -1,6 +1,6 @@
 {
   "format": "long-tail-freeze/1",
-  "created_at": "2026-12-13T15:12:34.267701+00:00",
+  "created_at": "2026-12-13T16:07:08.817939+00:00",
   "valid_until": "2026-12-16T07:59:00+08:00",
   "excluded_patterns": [
     "FREEZE.json",
@@ -31,24 +31,29 @@
       "size": 47
     },
     {
+      "path": "CHANGELOG.md",
+      "sha256": "1ed26fbcf4afcbec5af0482cd63bae9ab920e1f9a6860e93122895a3f5988a39",
+      "size": 800
+    },
+    {
       "path": "LICENSE",
       "sha256": "6c913c3f5881b4ea7ab7e5530dacde93eeac94fb59644dbe28b2249719f04748",
       "size": 1076
     },
     {
       "path": "README.md",
-      "sha256": "0499f03930fb098bbc9957589dd554392781a289eafae4734a22748097b6bf5e",
-      "size": 26961
+      "sha256": "39015bfa2b24980433346f0cd647296c4be38c913ea45f7d44bf9fe546a43cf2",
+      "size": 27140
     },
     {
       "path": "demo/build_interactive.py",
-      "sha256": "e1d6d2e2a82393cbe53146820138c175654e1a4af3e98f6c6ba88161d9462b0d",
-      "size": 16598
+      "sha256": "9a8f90e8f2002ea69ab41f98daea45cec8f954a26a7a7cc165b6a3a25abeff6c",
+      "size": 16982
     },
     {
       "path": "demo/interactive.py",
-      "sha256": "eb27fec13114860a6b7e024239947e8944f55a2bd2335036beee1791505ca20b",
-      "size": 57184
+      "sha256": "795abd7e814598a18ba9c1d505dacd8f116bb55c68e673bf63af24f5d1330080",
+      "size": 57568
     },
     {
       "path": "demo/report.png",
@@ -278,5 +283,5 @@
     },
     "artifact_sha256": "787bff3a03e713a3c20b2f807602b459c38470367b39cbe6d4d5f7a4973a4b19"
   },
-  "digest": "b2cb6e95992552ea3e7d134967fe1735bc86a15c6bc220e04303fd67f8d0e27c"
+  "digest": "43f4325e74ac31d7e4eba6662556dea1d8da6ee24bd0eaa6cc59633ed85dc7cf"
 }
