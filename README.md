@@ -62,8 +62,8 @@ incomplete evidence earns a named refusal. Both bundles ship
 in `examples/` and re-derive offline (see Verify below).
 
 [Attack it in your browser](https://calm-puffin-80-5828.github.io/long-tail-diligence-agent/)
-· [Watch the demo video (79.8s, English subtitles)](https://github.com/calm-puffin-80-5828/long-tail-diligence-agent/releases/download/v6.2-submission/long-tail-verifiable-token-diligence.mp4)
-<!-- VIDEO-LINK-PLACEHOLDER: replace the GitHub Release video link above with the YouTube/Loom/X link once uploaded (listing requires YouTube/Loom/X hosting). -->
+· [Watch the demo video (81s, English subtitles)](https://x.com/Jackhui180/status/2132299615739474371)
+([backup copy + digest evidence on the GitHub Release](https://github.com/calm-puffin-80-5828/long-tail-diligence-agent/releases/download/v6.2.2-submission/long-tail-verifiable-token-diligence.mp4))
 · [Watch the terminal evidence](demo/tamper.gif) ·
 [Verify the release artifact](#3-verify-the-artifacts-origin-cryptographically)
 

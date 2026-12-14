@@ -1,5 +1,17 @@
 # Changelog
 
+## v6.2.2-submission (2026-12-14)
+
+Demo-video hosting compliance fix; no product logic, rubric, bundle,
+or evidence-zip changes (evidence zip sha256 unchanged).
+
+- README demo-video link now points to the X post
+  (https://x.com/Jackhui180/status/2132299615739474371, 81s final
+  cut with cover title card), per the listing's YouTube/Loom/X
+  hosting rule; the GitHub Release copy remains as backup + digest
+  evidence (sha256 078ef8e7…).
+- Freeze manifest re-sealed: 52 files.
+
 ## v6.2.1-submission (2026-12-14)
 
 Post-freeze wording and trust-label fixes from external review; no
